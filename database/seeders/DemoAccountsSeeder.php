@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Hash;
 
 /**
  * Demo logins for each role (see README). Password for all: "password".
- * Stylist profiles, services and bookings for these users are seeded in later slices.
+ * Stylist pages are seeded by StylistsSeeder; bookings arrive in a later slice.
  */
 class DemoAccountsSeeder extends Seeder
 {
@@ -25,6 +25,17 @@ class DemoAccountsSeeder extends Seeder
         'efia' => ['Efia Asante', '054 772 8814'],
     ];
 
+    /** Customers who wrote the seeded reviews (names from the prototype's bookings and Accra). */
+    public const REVIEWERS = [
+        'selina@visions.test' => ['Selina Tetteh', '020 118 7733'],
+        'mavis@visions.test' => ['Mavis Appiah', '055 902 4417'],
+        'akosua@visions.test' => ['Akosua Darko', '024 661 2083'],
+        'adwoa@visions.test' => ['Adwoa Nyarko', '027 504 1196'],
+        'dzifa@visions.test' => ['Dzifa Agbeko', '050 233 7480'],
+        'nanaama@visions.test' => ['Nana Ama Ofori', '054 318 9062'],
+        'efua@visions.test' => ['Efua Bonsu', '020 745 3319'],
+    ];
+
     public function run(): void
     {
         $password = Hash::make(self::PASSWORD);
@@ -33,6 +44,10 @@ class DemoAccountsSeeder extends Seeder
 
         // Prototype's demo customer.
         $this->account('ama@visions.test', 'Ama Mensah', '024 123 4567', Role::Customer, $password);
+
+        foreach (self::REVIEWERS as $email => [$name, $phone]) {
+            $this->account($email, $name, $phone, Role::Customer, $password);
+        }
 
         foreach (self::STYLISTS as $handle => [$name, $phone]) {
             $this->account("{$handle}@visions.test", $name, $phone, Role::Stylist, $password);

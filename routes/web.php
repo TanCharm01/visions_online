@@ -1,16 +1,19 @@
 <?php
 
 use App\Http\Controllers\Customer\AccountController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\StylistController;
 use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
 | Public marketplace
 |--------------------------------------------------------------------------
-| Home, Find and Become-a-stylist are placeholders until slices 3 and 8.
+| Become-a-stylist is a placeholder until slice 8.
 */
-Route::view('/', 'pages.home')->name('home');
-Route::view('/stylists', 'pages.placeholder', ['title' => 'Find your stylist', 'eyebrow' => 'Find a stylist'])->name('stylists.index');
+Route::get('/', HomeController::class)->name('home');
+Route::get('/stylists', [StylistController::class, 'index'])->name('stylists.index');
+Route::get('/stylists/{stylist:slug}', [StylistController::class, 'show'])->name('stylists.show');
 Route::view('/become-a-stylist', 'pages.placeholder', ['title' => 'Become a Visions stylist', 'eyebrow' => 'Become a provider'])->name('become');
 
 /*
