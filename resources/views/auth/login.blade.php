@@ -1,47 +1,25 @@
-<x-guest-layout>
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
-
-    <form method="POST" action="{{ route('login') }}">
+<x-layouts.auth title="Log in" eyebrow="Welcome back" art="boho">
+    <p class="muted">Manage your bookings and rebook your favourite stylists.</p>
+    <form method="POST" action="{{ route('login') }}" style="display:grid;gap:20px" novalidate>
         @csrf
-
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+        <div class="fg">
+            <label for="le">Email</label>
+            <input id="le" name="email" type="email" class="in @error('email') err @enderror" autocomplete="email" value="{{ old('email') }}" required autofocus @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
+            <x-field-error for="email" />
         </div>
-
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <div class="fg">
+            <label for="lp">Password</label>
+            <input id="lp" name="password" type="password" class="in @error('password') err @enderror" autocomplete="current-password" required @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
+            <x-field-error for="password" />
         </div>
-
-        <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <label for="remember" style="display:inline-flex;gap:8px;align-items:center;font-size:14.5px">
+                <input id="remember" type="checkbox" name="remember" style="accent-color:#C4533E;width:18px;height:18px"> Remember me
             </label>
+            <a class="link" href="{{ route('password.request') }}">Forgot your password?</a>
         </div>
-
-        <div class="flex items-center justify-end mt-4">
-            @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
-                </a>
-            @endif
-
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
-        </div>
+        <button class="btn" type="submit">Log in</button>
     </form>
-</x-guest-layout>
+    <p class="muted">New here? <a class="link" href="{{ route('register') }}">Create an account</a></p>
+    <p class="muted">Are you a stylist? <a class="link" href="{{ route('become') }}">Join as a provider</a></p>
+</x-layouts.auth>

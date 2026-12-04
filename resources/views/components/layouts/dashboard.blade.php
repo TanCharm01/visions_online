@@ -1,0 +1,48 @@
+{{-- Dashboard shell shared by the stylist studio and the platform admin (prototype .adm). --}}
+@props(['title' => null, 'area' => 'studio', 'active' => 'overview'])
+@php
+    $user = auth()->user();
+    $items = $area === 'admin'
+        ? [
+            ['overview', 'Overview', 'grid', route('admin.overview')],
+        ]
+        : [
+            ['overview', 'Overview', 'grid', route('studio.overview')],
+        ];
+@endphp
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    @include('partials.head', ['title' => $title])
+</head>
+<body>
+    @include('partials.svg-sprite')
+    <div class="adm">
+        <aside class="adm-s" aria-label="{{ $area === 'admin' ? 'Admin' : 'Stylist' }} navigation">
+            <x-logo light :sub="'braid bar · '.($area === 'admin' ? 'admin' : 'stylist')" />
+            @if ($area === 'studio')
+                <div class="who" style="padding:4px 8px 16px;border-bottom:1px solid #4A342A;margin-bottom:10px">
+                    <x-avatar :name="$user->name" size="44" />
+                    <span style="font-size:14px;line-height:1.3"><b>{{ $user->name }}</b><br><span style="opacity:.7">Stylist</span></span>
+                </div>
+            @endif
+            <nav style="display:contents">
+                @foreach ($items as [$key, $label, $icon, $url])
+                    <a class="nv {{ $active === $key ? 'on' : '' }}" href="{{ $url }}" @if($active === $key) aria-current="page" @endif><x-icon :name="$icon" />{{ $label }}</a>
+                @endforeach
+            </nav>
+            <span class="sp"></span>
+            <a class="nv" href="{{ route('home') }}"><x-icon name="store" />{{ $area === 'admin' ? 'View marketplace' : 'Exit to marketplace' }}</a>
+            <form method="POST" action="{{ route('logout') }}" style="display:contents">
+                @csrf
+                <button type="submit" class="nv"><x-icon name="x" />Log out</button>
+            </form>
+        </aside>
+        <main class="adm-m" id="main">
+            {{ $slot }}
+        </main>
+    </div>
+    <x-toast />
+    @livewireScripts
+</body>
+</html>

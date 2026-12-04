@@ -1,52 +1,31 @@
-<x-guest-layout>
-    <form method="POST" action="{{ route('register') }}">
+<x-layouts.auth title="Create your account" eyebrow="Join Visions" art="goddess" :variant="1">
+    <p class="muted">Save your details and keep track of every booking.</p>
+    <form method="POST" action="{{ route('register') }}" style="display:grid;gap:20px" novalidate>
         @csrf
-
-        <!-- Name -->
-        <div>
-            <x-input-label for="name" :value="__('Name')" />
-            <x-text-input id="name" class="block mt-1 w-full" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" />
-            <x-input-error :messages="$errors->get('name')" class="mt-2" />
+        <div class="fg">
+            <label for="rn">Full name</label>
+            <input id="rn" name="name" class="in @error('name') err @enderror" autocomplete="name" value="{{ old('name') }}" required autofocus @error('name') aria-invalid="true" aria-describedby="name-error" @enderror>
+            <x-field-error for="name" />
         </div>
-
-        <!-- Email Address -->
-        <div class="mt-4">
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+        <div class="row2">
+            <div class="fg">
+                <label for="re">Email</label>
+                <input id="re" name="email" type="email" class="in @error('email') err @enderror" autocomplete="email" value="{{ old('email') }}" required @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
+                <x-field-error for="email" />
+            </div>
+            <div class="fg">
+                <label for="rph">Phone</label>
+                <input id="rph" name="phone" class="in @error('phone') err @enderror" placeholder="024 000 0000" autocomplete="tel" inputmode="tel" value="{{ old('phone') }}" required @error('phone') aria-invalid="true" aria-describedby="phone-error" @enderror>
+                <x-field-error for="phone" />
+            </div>
         </div>
-
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <div class="fg">
+            <label for="rp">Password</label>
+            <input id="rp" name="password" type="password" class="in @error('password') err @enderror" autocomplete="new-password" required aria-describedby="rp-hint @error('password') password-error @enderror" @error('password') aria-invalid="true" @enderror>
+            <span id="rp-hint" class="muted" style="font-size:13px">At least 8 characters.</span>
+            <x-field-error for="password" />
         </div>
-
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
-
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                            type="password"
-                            name="password_confirmation" required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('login') }}">
-                {{ __('Already registered?') }}
-            </a>
-
-            <x-primary-button class="ms-4">
-                {{ __('Register') }}
-            </x-primary-button>
-        </div>
+        <button class="btn" type="submit">Create account</button>
     </form>
-</x-guest-layout>
+    <p class="muted">Already registered? <a class="link" href="{{ route('login') }}">Log in</a></p>
+</x-layouts.auth>

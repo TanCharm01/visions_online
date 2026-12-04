@@ -1,25 +1,13 @@
-<x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
-    </div>
-
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
-
-    <form method="POST" action="{{ route('password.email') }}">
+<x-layouts.auth title="Reset your password" eyebrow="Forgot your password?" art="passion">
+    <p class="muted">Enter your email and we'll send you a link to choose a new password.</p>
+    <form method="POST" action="{{ route('password.email') }}" style="display:grid;gap:20px" novalidate>
         @csrf
-
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+        <div class="fg">
+            <label for="fe">Email</label>
+            <input id="fe" name="email" type="email" class="in @error('email') err @enderror" autocomplete="email" value="{{ old('email') }}" required autofocus @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
+            <x-field-error for="email" />
         </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Email Password Reset Link') }}
-            </x-primary-button>
-        </div>
+        <button class="btn" type="submit">Email reset link</button>
     </form>
-</x-guest-layout>
+    <p class="muted"><a class="link" href="{{ route('login') }}">Back to log in</a></p>
+</x-layouts.auth>

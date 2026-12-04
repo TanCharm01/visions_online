@@ -33,12 +33,18 @@ class RegisteredUserController extends Controller
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'phone' => ['required', 'string', 'max:32', 'regex:/^\+?[0-9 ()-]{9,20}$/'],
+            // The prototype's sign-up form has a single password field (no confirmation).
+            'password' => ['required', Rules\Password::defaults()],
+        ], [
+            'phone.regex' => 'Please enter a valid phone number, e.g. 024 000 0000.',
         ]);
 
+        // New accounts are always customers; stylists are created by admin approval.
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
+            'phone' => $request->phone,
             'password' => Hash::make($request->password),
         ]);
 
@@ -46,6 +52,6 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        return redirect(route('dashboard', absolute: false));
+        return redirect($user->homeUrl())->with('status', 'Account created. Welcome to Visions!');
     }
 }

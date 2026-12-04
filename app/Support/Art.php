@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Support;
+
+/**
+ * Illustrated photo placeholders from the prototype.
+ *
+ * Each style key maps to an SVG figure (#sym-long, #sym-corn, …) plus CSS custom
+ * properties for hair, skin, clothing and background. Used wherever a real photo
+ * has not been uploaded yet (stylist covers, services, portfolio placeholders).
+ */
+final class Art
+{
+    /** Ported from `T` in prototype/index.html. */
+    public const STYLES = [
+        'knotless' => ['art' => 'long', 'hair' => '#241712', 'skin' => '#7B4B33', 'top' => '#C4533E', 'sw' => 10, 'bg' => ['#EFDFCB', '#D8B697']],
+        'boho' => ['art' => 'boho', 'hair' => '#2b1a14', 'skin' => '#A06A47', 'top' => '#5A3F31', 'sw' => 9, 'bg' => ['#F4E4D3', '#E6BFA3']],
+        'box' => ['art' => 'long', 'hair' => '#1f1511', 'skin' => '#5E3724', 'top' => '#8E6B4B', 'sw' => 13, 'bg' => ['#EAD8C4', '#CBA37E']],
+        'fulani' => ['art' => 'corn', 'hair' => '#1d130f', 'skin' => '#6E4129', 'top' => '#A8743C', 'sw' => 10, 'bead' => '#C99A52', 'bg' => ['#E9D3B8', '#C79A6D']],
+        'stitch' => ['art' => 'corn', 'hair' => '#1c120e', 'skin' => '#95623F', 'top' => '#5E6B49', 'sw' => 10, 'bg' => ['#E6E3D3', '#BEC3A3']],
+        'feedin' => ['art' => 'corn', 'hair' => '#26170f', 'skin' => '#8A5A3C', 'top' => '#2A1C15', 'sw' => 10, 'bg' => ['#F0E0CF', '#D9B08D']],
+        'passion' => ['art' => 'twist', 'hair' => '#3a2418', 'skin' => '#7B4B33', 'top' => '#C4533E', 'sw' => 9, 'bg' => ['#F2DDC9', '#DAA98A']],
+        'faux' => ['art' => 'twist', 'hair' => '#2a1a12', 'skin' => '#8A5A3C', 'top' => '#5A3F31', 'sw' => 11, 'bg' => ['#EDDCCB', '#C9A484']],
+        'locs' => ['art' => 'twist', 'hair' => '#1f1511', 'skin' => '#6E4129', 'top' => '#A8743C', 'sw' => 10, 'bg' => ['#E8D5BE', '#C9A27C']],
+        'silk' => ['art' => 'bun', 'hair' => '#2a1913', 'skin' => '#A06A47', 'top' => '#2A1C15', 'sw' => 10, 'bg' => ['#F3E2D6', '#DDB59F']],
+        'wash' => ['art' => 'boho', 'hair' => '#2b1a14', 'skin' => '#7B4B33', 'top' => '#5E6B49', 'sw' => 9, 'bg' => ['#E6E3D3', '#BEC3A3']],
+        'goddess' => ['art' => 'bun', 'hair' => '#2a1913', 'skin' => '#8A5A3C', 'top' => '#2A1C15', 'sw' => 10, 'bg' => ['#F3E2D6', '#DDB59F']],
+        'bridal' => ['art' => 'bun', 'hair' => '#241712', 'skin' => '#95623F', 'top' => '#C4533E', 'sw' => 10, 'bg' => ['#F7E8DC', '#E5BBA2']],
+    ];
+
+    /** Representative style per service category (prototype CAT_REP). */
+    public const CATEGORY_STYLE = [
+        'Braids' => 'knotless',
+        'Cornrows' => 'fulani',
+        'Twists & Locs' => 'passion',
+        'Natural Hair' => 'silk',
+        'Updos & Styled' => 'goddess',
+    ];
+
+    /** Avatar background colours (prototype AVBG). */
+    public const AVATAR_COLOURS = ['#F6D9C9', '#E9D3B8', '#D9DFC6', '#F3E2D6', '#F0DCCB', '#E6C9B8', '#DDE3D0'];
+
+    private const SKINS = ['#7B4B33', '#A06A47', '#6E4129', '#8A5A3C'];
+
+    public static function has(string $key): bool
+    {
+        return isset(self::STYLES[$key]);
+    }
+
+    public static function forCategory(string $category): string
+    {
+        return self::CATEGORY_STYLE[$category] ?? 'knotless';
+    }
+
+    /** SVG symbol href, e.g. "#sym-long". */
+    public static function symbol(string $key): string
+    {
+        return '#sym-'.(self::STYLES[$key] ?? self::STYLES['knotless'])['art'];
+    }
+
+    /**
+     * Inline style for the `.art` container (prototype `tpl()`).
+     * Variant 0 = default background, 1 = light, 2 = dark. $seed varies skin tone for portfolio grids.
+     */
+    public static function style(string $key, int $variant = 0, ?int $seed = null): string
+    {
+        $t = self::STYLES[$key] ?? self::STYLES['knotless'];
+        $bg = match ($variant % 3) {
+            1 => ['#F7E8DC', '#E5BBA2'],
+            2 => ['#3B2A21', '#7A5C49'],
+            default => $t['bg'],
+        };
+        $top = match ($variant % 3) {
+            1 => '#2A1C15',
+            2 => '#C4533E',
+            default => $t['top'],
+        };
+        $skin = $seed === null ? $t['skin'] : self::SKINS[$seed % count(self::SKINS)];
+
+        return sprintf(
+            '--hair:%s;--skin:%s;--top:%s;--sw:%dpx;--bead:%s;background:linear-gradient(160deg,%s,%s)',
+            $t['hair'], $skin, $top, $t['sw'], $t['bead'] ?? 'none', $bg[0], $bg[1]
+        );
+    }
+}

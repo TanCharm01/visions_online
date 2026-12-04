@@ -1,0 +1,92 @@
+<x-layouts.store title="My account">
+    <main class="wrap">
+        <div class="pg-h"><span class="eyebrow">My account</span><h1>Hello, {{ $user->firstName() }}</h1></div>
+        <div class="acc-g">
+            <nav class="acc-n" aria-label="Account">
+                @foreach ($tabs as $key => $label)
+                    <a href="{{ route('account', ['tab' => $key]) }}" class="{{ $tab === $key ? 'on' : '' }}" @if($tab === $key) aria-current="page" @endif>{{ $label }}</a>
+                @endforeach
+                <form method="POST" action="{{ route('logout') }}" style="display:contents">
+                    @csrf
+                    <button type="submit">Log out</button>
+                </form>
+            </nav>
+
+            <div>
+                @if ($tab === 'upcoming')
+                    <div class="panel">
+                        <h3>Upcoming appointments</h3>
+                        <p class="muted">No upcoming appointments yet.</p>
+                    </div>
+                    <div class="panel" style="background:#FDF0E8;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+                        <div><h3 style="margin:0">Ready for a new look?</h3><p class="muted">Browse stylists near you.</p></div>
+                        <a class="btn" href="{{ route('stylists.index') }}">Find a stylist</a>
+                    </div>
+                @elseif ($tab === 'previous')
+                    <div class="panel">
+                        <h3>Previous bookings</h3>
+                        <p class="muted">No previous bookings yet.</p>
+                    </div>
+                @else
+                    <div class="panel">
+                        <h3>Profile</h3>
+                        <form class="fm" style="border:0;padding:0" method="POST" action="{{ route('account.profile.update') }}" novalidate>
+                            @csrf
+                            @method('PATCH')
+                            <div class="row2">
+                                <div class="fg">
+                                    <label for="pn">Full name</label>
+                                    <input id="pn" name="name" class="in @error('name') err @enderror" autocomplete="name" value="{{ old('name', $user->name) }}" required @error('name') aria-invalid="true" aria-describedby="name-error" @enderror>
+                                    <x-field-error for="name" />
+                                </div>
+                                <div class="fg">
+                                    <label for="pe">Email</label>
+                                    <input id="pe" name="email" type="email" class="in @error('email') err @enderror" autocomplete="email" value="{{ old('email', $user->email) }}" required @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
+                                    <x-field-error for="email" />
+                                </div>
+                            </div>
+                            <div class="row2">
+                                <div class="fg">
+                                    <label for="pp">Phone</label>
+                                    <input id="pp" name="phone" class="in @error('phone') err @enderror" autocomplete="tel" inputmode="tel" value="{{ old('phone', $user->phone) }}" required @error('phone') aria-invalid="true" aria-describedby="phone-error" @enderror>
+                                    <x-field-error for="phone" />
+                                </div>
+                                <div class="fg">
+                                    <label for="pw">Saved address</label>
+                                    <input id="pw" name="saved_address" class="in @error('saved_address') err @enderror" placeholder="For house calls" autocomplete="street-address" value="{{ old('saved_address', $user->saved_address) }}">
+                                    <x-field-error for="saved_address" />
+                                </div>
+                            </div>
+                            <div><button class="btn" type="submit">Save changes</button></div>
+                        </form>
+                    </div>
+
+                    <div class="panel">
+                        <h3>Password</h3>
+                        <form class="fm" style="border:0;padding:0" method="POST" action="{{ route('password.update') }}" novalidate>
+                            @csrf
+                            @method('PUT')
+                            <div class="fg">
+                                <label for="cpw">Current password</label>
+                                <input id="cpw" name="current_password" type="password" class="in @error('current_password', 'updatePassword') err @enderror" autocomplete="current-password">
+                                @error('current_password', 'updatePassword')<span class="errt" role="alert">{{ $message }}</span>@enderror
+                            </div>
+                            <div class="row2">
+                                <div class="fg">
+                                    <label for="npw">New password</label>
+                                    <input id="npw" name="password" type="password" class="in @error('password', 'updatePassword') err @enderror" autocomplete="new-password">
+                                    @error('password', 'updatePassword')<span class="errt" role="alert">{{ $message }}</span>@enderror
+                                </div>
+                                <div class="fg">
+                                    <label for="npw2">Confirm new password</label>
+                                    <input id="npw2" name="password_confirmation" type="password" class="in" autocomplete="new-password">
+                                </div>
+                            </div>
+                            <div><button class="btn ghost" type="submit">Update password</button></div>
+                        </form>
+                    </div>
+                @endif
+            </div>
+        </div>
+    </main>
+</x-layouts.store>
