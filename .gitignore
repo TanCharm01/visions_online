@@ -25,3 +25,7 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# School server package (see docs/deploy-school-server.md)
+/deploy/out
+/deploy/school.env

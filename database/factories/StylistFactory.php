@@ -37,7 +37,7 @@ class StylistFactory extends Factory
         ];
     }
 
-    public function houseCalls(int $travelFee = 4000, string $coverage = 'Osu, Labone'): static
+    public function houseCalls(int $travelFee = 4000, string $coverage = 'Oxon Hill, National Harbor'): static
     {
         return $this->state(fn () => [
             'offers_house_call' => true,
@@ -46,7 +46,7 @@ class StylistFactory extends Factory
         ]);
     }
 
-    public function houseCallsOnly(int $travelFee = 4000, string $coverage = 'Osu, Labone'): static
+    public function houseCallsOnly(int $travelFee = 4000, string $coverage = 'Oxon Hill, National Harbor'): static
     {
         return $this->houseCalls($travelFee, $coverage)->state(fn () => ['offers_studio' => false]);
     }

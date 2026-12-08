@@ -22,7 +22,7 @@ beforeEach(function () {
     Carbon::setTestNow('2026-12-02 10:00'); // a Wednesday
 
     // Works Thursdays 9:00 to 18:00, studio and house calls (travel $25, Oxon Hill and National Harbor).
-    $this->stylist = Stylist::factory()->houseCalls(2500, 'Oxon Hill, National Harbor')->withHours([4], '09:00', '18:00')->create();
+    $this->stylist = Stylist::factory()->houseCalls(2500, 'Oxon Hill, National Harbor')->withHours([4], '09:00', '18:00')->create(['area' => 'Oxon Hill']);
     $this->service = Service::factory()->for($this->stylist)->create(['name' => 'Knotless Braids', 'price' => 25000, 'duration_min' => 180]);
     $this->beads = $this->service->addons()->create(['name' => 'Beads', 'price' => 1500]);
     $this->customer = User::factory()->customer()->create(['name' => 'Ama Mensah', 'phone' => '(301) 555-0102']);
