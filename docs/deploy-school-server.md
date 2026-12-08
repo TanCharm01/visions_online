@@ -19,8 +19,9 @@ Copy-Item deploy\school.env.example deploy\school.env
 Open `deploy\school.env` and fill in:
 
 * `DB_USERNAME` / `DB_PASSWORD`: your school MySQL login (`DB_DATABASE` is
-  already `ecommerce_2026a_tanatswa_mhiribidi`; Visions' tables sit next to your
-  earlier assignment's tables, and no names clash).
+  already `ecommerce_2026a_tanatswa_mhiribidi`). `DB_PREFIX=v_` makes every
+  Visions table start with `v_` (`v_users`, `v_bookings`, ...), so they can
+  never clash with your earlier assignment's tables.
 * `DEMO_PASSWORD`: the password for every demo customer and stylist.
 * `ADMIN_PASSWORD`: the admin password (`admin@visions.test`) for the report.
 * Stripe keys, and `PAYMENT_GATEWAY=stripe`, when you want real test payments.
@@ -42,7 +43,7 @@ It writes `deploy\out\`:
 | --- | --- | --- |
 | `visions_app\` | Laravel app, production packages, your `.env` | home folder, **next to** `public_html` |
 | `public_html\visions\` | `index.php`, `.htaccess`, CSS/JS/fonts | inside `public_html` |
-| `visions-live.sql` | all tables plus demo data, with your passwords | phpMyAdmin Import |
+| `visions-live.sql` | the 20 `v_` tables plus demo data, with your passwords | phpMyAdmin Import |
 | `UPLOAD-STEPS.txt` | the steps below | |
 
 ## 3. Upload with FileZilla
@@ -62,7 +63,8 @@ It writes `deploy\out\`:
    `visions-live.sql`.
 6. Open the site URL.
 
-Importing `visions-live.sql` again **replaces** all Visions data (bookings,
+The import only drops and recreates `v_` tables; nothing else in the database
+is touched. Importing it again **replaces** all Visions data (bookings,
 payments, users). For code-only updates, upload the changed folders and skip
 the import.
 

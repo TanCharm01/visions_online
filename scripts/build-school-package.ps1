@@ -122,7 +122,7 @@ Assert-Ok 'Creating the build database (is XAMPP MySQL running?)'
 
 $overrides = @{
     DB_CONNECTION = 'mariadb'; DB_HOST = '127.0.0.1'; DB_PORT = "$MysqlPort"; DB_DATABASE = $buildDb
-    DB_USERNAME = 'root'; DB_PASSWORD = ''; APP_TIMEZONE = $settings['APP_TIMEZONE']
+    DB_USERNAME = 'root'; DB_PASSWORD = ''; DB_PREFIX = $settings['DB_PREFIX']; APP_TIMEZONE = $settings['APP_TIMEZONE']
     DEMO_PASSWORD = $settings['DEMO_PASSWORD']; ADMIN_PASSWORD = $settings['ADMIN_PASSWORD']
 }
 try {
