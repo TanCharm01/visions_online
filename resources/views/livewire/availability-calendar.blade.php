@@ -1,26 +1,7 @@
 {{-- Customer availability calendar (prototype profile "Availability" tab). --}}
 <div>
     <h2 style="font-size:32px;margin-bottom:6px">Availability</h2>
-    <p class="muted" style="margin-bottom:20px">Pick a day, then a start time. Times shown fit your {{ $durationLabel }} appointment.</p>
-
-    <div class="row2" style="margin-bottom:18px">
-        <div class="fg">
-            <label for="cal-service">Service</label>
-            <select id="cal-service" class="sel" wire:model.live="serviceId">
-                @foreach ($stylist->activeServices as $service)
-                    <option value="{{ $service->id }}">{{ $service->name }} · {{ $service->durationLabel() }}</option>
-                @endforeach
-            </select>
-        </div>
-        <div class="fg">
-            <label for="cal-length">Hair length</label>
-            <select id="cal-length" class="sel" wire:model.live="length">
-                @foreach ($lengths as $key => $option)
-                    <option value="{{ $key }}">{{ $option['label'] }}@if ($option['minutes']) · + {{ \App\Support\Duration::format($option['minutes']) }}@endif</option>
-                @endforeach
-            </select>
-        </div>
-    </div>
+    <p class="muted" style="margin-bottom:20px">Pick a day, then a start time. Times shown fit your {{ $durationLabel }} appointment. Change the service or hair length on the booking card.</p>
 
     <div class="cal">
         <div class="cal-h">

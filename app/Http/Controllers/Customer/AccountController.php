@@ -15,11 +15,19 @@ class AccountController extends Controller
     public function show(Request $request): View
     {
         $tab = array_key_exists($request->query('tab'), self::TABS) ? $request->query('tab') : 'upcoming';
+        $user = $request->user();
+
+        $upcoming = $user->bookings()->upcoming()->with('stylist')->get();
+        $previous = $tab === 'previous'
+            ? $user->bookings()->whereNotIn('id', $upcoming->modelKeys())->with('stylist')->latest('starts_at')->limit(50)->get()
+            : collect();
 
         return view('account.show', [
-            'user' => $request->user(),
+            'user' => $user,
             'tab' => $tab,
             'tabs' => self::TABS,
+            'upcoming' => $upcoming,
+            'previous' => $previous,
         ]);
     }
 

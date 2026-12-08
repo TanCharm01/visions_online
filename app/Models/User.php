@@ -39,6 +39,12 @@ class User extends Authenticatable
         return $this->hasOne(Stylist::class);
     }
 
+    /** Bookings made by this user as a customer. */
+    public function bookings(): HasMany
+    {
+        return $this->hasMany(Booking::class, 'customer_id');
+    }
+
     public function reviews(): HasMany
     {
         return $this->hasMany(Review::class, 'customer_id');

@@ -52,6 +52,6 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        return redirect($user->homeUrl())->with('status', 'Account created. Welcome to Visions!');
+        return redirect()->intended($user->homeUrl())->with('status', 'Account created. Welcome to Visions!');
     }
 }

@@ -1,0 +1,98 @@
+<?php
+
+namespace App\Http\Controllers\Customer;
+
+use App\Booking\BookingService;
+use App\Booking\PriceCalculator;
+use App\Booking\Quote;
+use App\Booking\SlotUnavailable;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Customer\StoreBookingRequest;
+use App\Models\Booking;
+use App\Models\Stylist;
+use App\Services\SlotGenerator;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
+use InvalidArgumentException;
+
+class BookingController extends Controller
+{
+    /** Checkout step 1: your details (and the house-call address). */
+    public function create(Request $request, Stylist $stylist, SlotGenerator $slots, PriceCalculator $prices): View|RedirectResponse
+    {
+        abort_unless($stylist->is_active, 404);
+
+        try {
+            $quote = Quote::fromInput($stylist, $request->query());
+        } catch (InvalidArgumentException $e) {
+            return $this->backToProfile($stylist, $e->getMessage());
+        }
+
+        if (! $quote->startsAt || ! $this->stillOpen($stylist, $quote, $slots)) {
+            return $this->backToProfile($stylist, 'That time is no longer available. Please pick another.');
+        }
+
+        $user = $request->user();
+
+        return view('bookings.create', [
+            'stylist' => $stylist,
+            'quote' => $quote,
+            'price' => $prices->price($quote),
+            'areas' => $stylist->coverageList()->whenEmpty(fn ($c) => $c->push($stylist->area)),
+            'defaults' => [
+                'contact_name' => $user->name,
+                'contact_email' => $user->email,
+                'contact_phone' => $user->phone,
+                'address_line' => $user->saved_address,
+            ],
+        ]);
+    }
+
+    public function store(StoreBookingRequest $request, Stylist $stylist, BookingService $bookings): RedirectResponse
+    {
+        abort_unless($stylist->is_active, 404);
+
+        try {
+            $quote = Quote::fromInput($stylist, $request->only(['service', 'length', 'addons', 'mode', 'date', 'time']));
+            $booking = $bookings->create($request->user(), $quote, $request->validated());
+        } catch (SlotUnavailable|InvalidArgumentException $e) {
+            return $this->backToProfile($stylist, $e->getMessage());
+        }
+
+        return redirect()->route('bookings.show', $booking)
+            ->with('status', 'Booking request saved. Reference '.$booking->reference.'.');
+    }
+
+    /** The booking ticket (prototype confirmation page). */
+    public function show(Booking $booking): View
+    {
+        Gate::authorize('view', $booking);
+        $booking->load(['stylist', 'addons']);
+
+        return view('bookings.show', ['booking' => $booking]);
+    }
+
+    public function cancel(Request $request, Booking $booking, BookingService $bookings): RedirectResponse
+    {
+        Gate::authorize('cancel', $booking);
+
+        $bookings->cancel($booking, 'Cancelled by the customer.');
+
+        return redirect()->route('account', ['tab' => 'upcoming'])
+            ->with('status', 'Appointment '.$booking->reference.' cancelled. The time is free again.');
+    }
+
+    private function stillOpen(Stylist $stylist, Quote $quote, SlotGenerator $slots): bool
+    {
+        $stylist->load(['weeklyHours', 'blockedDates']);
+
+        return in_array($quote->startsAt->format('H:i'), $slots->startTimes($stylist, $quote->startsAt, $quote->minutes()), true);
+    }
+
+    private function backToProfile(Stylist $stylist, string $message): RedirectResponse
+    {
+        return redirect()->route('stylists.show', ['stylist' => $stylist, 'tab' => 'availability'])->with('status', $message);
+    }
+}

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\BookingSlot;
 use App\Models\Stylist;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -14,7 +15,8 @@ use Carbon\CarbonInterface;
  * stylist's "last finish". Starts step by config('visions.booking.slot_interval_minutes')
  * (decision D3), or by the appointment length when that is set to 'duration'.
  *
- * Existing bookings are taken into account from slice 4 onwards.
+ * Start times that would overlap time already held by a booking are left out. The
+ * database lock in BookingService is the final word; this only hides taken times.
  */
 class SlotGenerator
 {
@@ -33,13 +35,43 @@ class SlotGenerator
         }
 
         $step = $this->step($minutes);
+        $busy = $this->busyMinutes($stylist, $date);
+        $block = (int) config('visions.booking.slot_block_minutes');
         $times = [];
 
         for ($t = $hours->startMinutes(); $t + $minutes <= $hours->endMinutes(); $t += $step) {
-            $times[] = sprintf('%02d:%02d', intdiv($t, 60), $t % 60);
+            $clash = false;
+            foreach ($busy as $b) {
+                if ($b < $t + $minutes && $b + $block > $t) {
+                    $clash = true;
+                    break;
+                }
+            }
+            if (! $clash) {
+                $times[] = sprintf('%02d:%02d', intdiv($t, 60), $t % 60);
+            }
         }
 
         return $times;
+    }
+
+    /**
+     * Start of each held 30-minute block on the day, in minutes after midnight.
+     *
+     * @return list<int>
+     */
+    private function busyMinutes(Stylist $stylist, CarbonInterface $date): array
+    {
+        $day = CarbonImmutable::parse($date->toDateString());
+
+        return BookingSlot::query()
+            ->where('stylist_id', $stylist->id)
+            ->where('slot_at', '>=', $day->format('Y-m-d H:i:s'))
+            ->where('slot_at', '<', $day->addDay()->format('Y-m-d H:i:s'))
+            ->whereHas('booking', fn ($q) => $q->holdingTime())
+            ->pluck('slot_at')
+            ->map(fn ($at) => $at->hour * 60 + $at->minute)
+            ->all();
     }
 
     /** First day, from the earliest bookable day, with at least one start time. */

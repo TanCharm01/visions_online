@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\AvailabilityCalendar;
+use App\Livewire\BookingCard;
 use App\Livewire\Studio\AvailabilityEditor;
 use App\Models\Stylist;
 use App\Models\User;
@@ -18,12 +19,13 @@ afterEach(fn () => Carbon::setTestNow());
 | Customer calendar on the profile
 */
 
-test('the profile shows the live calendar', function () {
+test('the profile shows the live calendar beside the booking card', function () {
     $stylist = Stylist::factory()->withHours([4])->withService(minutes: 180)->create();
 
     $this->get(route('stylists.show', ['stylist' => $stylist, 'tab' => 'availability']))
         ->assertOk()
         ->assertSeeLivewire(AvailabilityCalendar::class)
+        ->assertSeeLivewire(BookingCard::class)
         ->assertSee('Times shown fit your 3 hrs appointment');
 });
 
@@ -67,8 +69,9 @@ test('a longer hair length adds time and drops a start that no longer fits', fun
     Livewire::test(AvailabilityCalendar::class, ['stylist' => $stylist])
         ->call('pickDate', '2026-12-03')
         ->call('pickTime', '12:00')
-        ->set('length', 'knee') // + 1 hr 30 min: 7 hrs 30 min, last start 10:00 (steps of an hour)
+        ->dispatch('quote-changed', serviceId: $stylist->services()->first()->id, length: 'knee') // from the booking card: + 1 hr 30 min, last start 10:00
         ->assertSet('time', null)
+        ->assertDispatched('slot-picked', date: '2026-12-03', time: null)
         ->assertSet('date', '2026-12-03')
         ->assertViewHas('times', ['09:00', '10:00']);
 });

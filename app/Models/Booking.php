@@ -1,0 +1,132 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\BookingMode;
+use App\Enums\BookingStatus;
+use App\Enums\PaymentStatus;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Date;
+
+/**
+ * A customer's appointment with a stylist. Created only by BookingService, which also
+ * claims the time in booking_slots, so nothing on it is mass-assignable.
+ */
+class Booking extends Model
+{
+    protected $guarded = ['*'];
+
+    protected function casts(): array
+    {
+        return [
+            'starts_at' => 'datetime',
+            'ends_at' => 'datetime',
+            'duration_min' => 'integer',
+            'mode' => BookingMode::class,
+            'status' => BookingStatus::class,
+            'payment_status' => PaymentStatus::class,
+            'subtotal' => 'integer',
+            'travel_fee' => 'integer',
+            'booking_fee' => 'integer',
+            'total' => 'integer',
+            'commission_rate' => 'decimal:2',
+            'commission_amount' => 'integer',
+            'stylist_earnings' => 'integer',
+            'amount_due_now' => 'integer',
+            'amount_paid' => 'integer',
+            'expires_at' => 'datetime',
+            'confirmed_at' => 'datetime',
+            'completed_at' => 'datetime',
+            'cancelled_at' => 'datetime',
+        ];
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'reference';
+    }
+
+    // ----- relations -----
+
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'customer_id');
+    }
+
+    public function stylist(): BelongsTo
+    {
+        return $this->belongsTo(Stylist::class);
+    }
+
+    public function service(): BelongsTo
+    {
+        return $this->belongsTo(Service::class);
+    }
+
+    public function addons(): HasMany
+    {
+        return $this->hasMany(BookingAddon::class)->orderBy('id');
+    }
+
+    public function slots(): HasMany
+    {
+        return $this->hasMany(BookingSlot::class);
+    }
+
+    // ----- scopes -----
+
+    /** Bookings that still hold the stylist's time: pending or confirmed, and not an expired unpaid hold. */
+    public function scopeHoldingTime(Builder $query): void
+    {
+        $query->whereIn('status', BookingStatus::holding())
+            ->where(fn ($q) => $q->where('payment_status', '!=', PaymentStatus::Unpaid->value)
+                ->orWhereNull('expires_at')
+                ->orWhere('expires_at', '>', Date::now()));
+    }
+
+    /** Unpaid bookings whose payment window has passed. */
+    public function scopeExpiredHolds(Builder $query): void
+    {
+        $query->where('status', BookingStatus::Pending->value)
+            ->where('payment_status', PaymentStatus::Unpaid->value)
+            ->whereNotNull('expires_at')
+            ->where('expires_at', '<=', Date::now());
+    }
+
+    public function scopeUpcoming(Builder $query): void
+    {
+        $query->holdingTime()->where('starts_at', '>=', Date::now())->orderBy('starts_at');
+    }
+
+    // ----- state -----
+
+    public function isHouseCall(): bool
+    {
+        return $this->mode === BookingMode::HouseCall;
+    }
+
+    public function isAwaitingPayment(): bool
+    {
+        return $this->payment_status === PaymentStatus::Unpaid && $this->status === BookingStatus::Pending;
+    }
+
+    public function canBeCancelledByCustomer(): bool
+    {
+        return in_array($this->status, BookingStatus::holding(), true) && $this->starts_at->isFuture();
+    }
+
+    public function balanceDue(): int
+    {
+        return max(0, $this->total - $this->amount_paid);
+    }
+
+    public function whereLabel(): string
+    {
+        return $this->isHouseCall()
+            ? 'House call: '.collect([$this->address_line, $this->address_area])->filter()->implode(', ')
+            : 'At the studio, '.$this->stylist->area;
+    }
+}

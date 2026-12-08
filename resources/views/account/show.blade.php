@@ -16,7 +16,11 @@
                 @if ($tab === 'upcoming')
                     <div class="panel">
                         <h3>Upcoming appointments</h3>
-                        <p class="muted">No upcoming appointments yet.</p>
+                        @forelse ($upcoming as $booking)
+                            @include('account.partials.booking-row', ['booking' => $booking, 'upcoming' => true])
+                        @empty
+                            <p class="muted">No upcoming appointments yet.</p>
+                        @endforelse
                     </div>
                     <div class="panel" style="background:#FDF0E8;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
                         <div><h3 style="margin:0">Ready for a new look?</h3><p class="muted">Browse stylists near you.</p></div>
@@ -25,7 +29,11 @@
                 @elseif ($tab === 'previous')
                     <div class="panel">
                         <h3>Previous bookings</h3>
-                        <p class="muted">No previous bookings yet.</p>
+                        @forelse ($previous as $booking)
+                            @include('account.partials.booking-row', ['booking' => $booking, 'upcoming' => false])
+                        @empty
+                            <p class="muted">No previous bookings yet.</p>
+                        @endforelse
                     </div>
                 @else
                     <div class="panel">

@@ -9,16 +9,18 @@ use App\Support\Duration;
 use Carbon\CarbonImmutable;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 /**
  * The live availability calendar on a stylist's profile (prototype "Availability" tab).
  *
- * The customer picks a service and hair length, which set the appointment length; then a
- * day, then a start time. A day is open only when at least one start time fits, so the
- * calendar never offers a day that turns out to be empty.
+ * The service and hair length chosen on the booking card set the appointment length
+ * ("quote-changed"); the customer then picks a day and a start time. A day is open only
+ * when at least one start time fits, so the calendar never offers an empty day.
  *
- * The chosen date and time are announced with a "slot-picked" event for the booking card.
+ * The pick is announced with "slot-picked" for the booking card, also when a change of
+ * service or length clears it.
  */
 class AvailabilityCalendar extends Component
 {
@@ -44,14 +46,13 @@ class AvailabilityCalendar extends Component
         $this->length = config('visions.catalogue.default_length');
     }
 
-    public function updatedServiceId(): void
+    #[On('quote-changed')]
+    public function quoteChanged(?int $serviceId = null, ?string $length = null): void
     {
+        $this->serviceId = $serviceId;
+        $this->length = (string) $length;
         $this->revalidatePick();
-    }
-
-    public function updatedLength(): void
-    {
-        $this->revalidatePick();
+        $this->announce();
     }
 
     public function pickDate(string $date, SlotGenerator $slots): void
@@ -63,6 +64,7 @@ class AvailabilityCalendar extends Component
 
         $this->date = $day->toDateString();
         $this->time = null;
+        $this->announce();
     }
 
     public function pickTime(string $time, SlotGenerator $slots): void
@@ -72,7 +74,12 @@ class AvailabilityCalendar extends Component
         }
 
         $this->time = $time;
-        $this->dispatch('slot-picked', date: $this->date, time: $this->time, serviceId: $this->serviceId, length: $this->length);
+        $this->announce();
+    }
+
+    private function announce(): void
+    {
+        $this->dispatch('slot-picked', date: $this->date, time: $this->time);
     }
 
     /** Appointment length: the service plus the extra time for the chosen hair length. */

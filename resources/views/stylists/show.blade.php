@@ -26,7 +26,7 @@
         </div>
 
         <div class="pv-g">
-            <div x-data="profileTabs(@js(array_keys($tabs)), @js($tab))">
+            <div x-data="profileTabs(@js(array_keys($tabs)), @js($tab))" x-on:show-tab.window="showTab($event.detail.tab)">
                 <div class="ptabs" role="tablist" aria-label="About this stylist" @keydown.right.prevent="move(1)" @keydown.left.prevent="move(-1)" @keydown.home.prevent="go(0)" @keydown.end.prevent="go(keys.length - 1)">
                     @foreach ($tabs as $key => $label)
                         <button type="button" role="tab" id="tab-{{ $key }}" aria-controls="panel-{{ $key }}"
@@ -151,24 +151,7 @@
                 </section>
             </div>
 
-            <aside class="bkc" aria-labelledby="book-h">
-                <h2 id="book-h" style="font-size:28px">Book {{ $stylist->firstName() }}</h2>
-                <div class="st">
-                    <span class="lab"><b>Services</b><span class="muted">from {{ money($stylist->fromPrice()) }}</span></span>
-                    <span class="muted" style="font-size:14.5px">{{ $stylist->activeServices->pluck('name')->implode(', ') }}</span>
-                </div>
-                <div class="st">
-                    <span class="lab"><b>Where</b></span>
-                    <div class="opt {{ $stylist->offers_studio ? '' : 'dis' }}" style="margin:0;padding:12px 14px"><span><b>At the studio</b><small>{{ $stylist->offers_studio ? $stylist->area : 'Not offered by this stylist' }}</small></span></div>
-                    <div class="opt {{ $stylist->offers_house_call ? '' : 'dis' }}" style="margin:0;padding:12px 14px"><span><b>House call</b><small>{{ $stylist->offers_house_call ? '+ '.money($stylist->travel_fee).' travel fee' : 'Not offered by this stylist' }}</small></span></div>
-                </div>
-                <div class="st">
-                    <span class="lab"><b>Next available</b></span>
-                    <span>{{ $next?->format('l j F') ?? 'No open dates soon' }}</span>
-                </div>
-                <button type="button" class="btn block" disabled aria-disabled="true">Online booking opens soon</button>
-                <p class="muted" style="font-size:13px;text-align:center">Nothing is charged yet. {{ $stylist->firstName() }} confirms your request after payment.</p>
-            </aside>
+            <livewire:booking-card :stylist="$stylist" />
         </div>
     </main>
 
@@ -188,6 +171,11 @@
                     go(i) {
                         this.select(this.keys[i]);
                         this.$nextTick(() => document.getElementById('tab-' + this.keys[i])?.focus());
+                    },
+                    // The booking card's "Date & time" button opens the calendar.
+                    showTab(key) {
+                        this.select(key);
+                        this.$nextTick(() => document.getElementById('panel-' + key)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
                     },
                     move(step) {
                         const i = this.keys.indexOf(this.tab);

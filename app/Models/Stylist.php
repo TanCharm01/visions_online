@@ -82,6 +82,11 @@ class Stylist extends Model
         return $this->hasMany(Review::class)->latest()->latest('id');
     }
 
+    public function bookings(): HasMany
+    {
+        return $this->hasMany(Booking::class);
+    }
+
     // ----- scopes -----
 
     /** Stylists customers can find and book. */

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Customer\AccountController;
+use App\Http\Controllers\Customer\BookingController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\StylistController;
 use Illuminate\Support\Facades\Route;
@@ -24,6 +25,11 @@ Route::view('/become-a-stylist', 'pages.placeholder', ['title' => 'Become a Visi
 Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::get('/account', [AccountController::class, 'show'])->name('account');
     Route::patch('/account/profile', [AccountController::class, 'updateProfile'])->name('account.profile.update');
+
+    Route::get('/book/{stylist:slug}', [BookingController::class, 'create'])->name('bookings.create');
+    Route::post('/book/{stylist:slug}', [BookingController::class, 'store'])->middleware('throttle:10,1')->name('bookings.store');
+    Route::get('/bookings/{booking}', [BookingController::class, 'show'])->name('bookings.show');
+    Route::post('/bookings/{booking}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
 });
 
 /*
