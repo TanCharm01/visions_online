@@ -106,6 +106,18 @@ class Booking extends Model
         $query->holdingTime()->where('starts_at', '>=', Date::now())->orderBy('starts_at');
     }
 
+    /** What a stylist sees: bookings that were paid. Unpaid checkout holds stay private to the customer. */
+    public function scopeForStudio(Builder $query): void
+    {
+        $query->where('payment_status', '!=', PaymentStatus::Unpaid->value);
+    }
+
+    /** Paid requests waiting for the stylist to accept or decline. */
+    public function scopeRequests(Builder $query): void
+    {
+        $query->forStudio()->where('status', BookingStatus::Pending->value);
+    }
+
     // ----- state -----
 
     public function isHouseCall(): bool
@@ -121,6 +133,32 @@ class Booking extends Model
     public function canBeCancelledByCustomer(): bool
     {
         return in_array($this->status, BookingStatus::holding(), true) && $this->starts_at->isFuture();
+    }
+
+    /** A paid request the stylist has not answered yet. */
+    public function isRequest(): bool
+    {
+        return $this->status === BookingStatus::Pending && $this->payment_status !== PaymentStatus::Unpaid;
+    }
+
+    /** Confirmed and already started (or done): the stylist can mark it complete. */
+    public function canBeCompleted(): bool
+    {
+        return $this->status === BookingStatus::Confirmed && ! $this->starts_at->isFuture();
+    }
+
+    public function canBeCancelledByStylist(): bool
+    {
+        return $this->status === BookingStatus::Confirmed && $this->starts_at->isFuture();
+    }
+
+    /** Money the customer paid for a booking that will not happen. */
+    public function refundDue(): int
+    {
+        return in_array($this->status, [BookingStatus::Cancelled, BookingStatus::Declined], true)
+            && $this->payment_status !== PaymentStatus::Refunded
+            ? $this->amount_paid
+            : 0;
     }
 
     public function balanceDue(): int

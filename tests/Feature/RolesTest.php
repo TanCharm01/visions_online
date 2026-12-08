@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Stylist;
 use App\Models\User;
 
 /*
@@ -18,7 +19,8 @@ test('guests are redirected to login', function (string $url) {
 })->with('areas');
 
 test('each role can open its own area', function (string $url, string $role) {
-    $user = User::factory()->{$role}()->create();
+    // A stylist account always comes with its stylist profile.
+    $user = $role === 'stylist' ? Stylist::factory()->create()->user : User::factory()->{$role}()->create();
 
     $this->actingAs($user)->get($url)->assertOk();
 })->with('areas');

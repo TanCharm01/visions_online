@@ -5,6 +5,7 @@ use App\Http\Controllers\Customer\BookingController;
 use App\Http\Controllers\Customer\PaymentController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\StripeWebhookController;
+use App\Http\Controllers\Studio;
 use App\Http\Controllers\StylistController;
 use Illuminate\Support\Facades\Route;
 
@@ -44,7 +45,14 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth', 'role:stylist'])->prefix('studio')->name('studio.')->group(function () {
-    Route::view('/', 'studio.overview')->name('overview');
+    Route::get('/', Studio\OverviewController::class)->name('overview');
+    Route::get('/bookings', [Studio\BookingController::class, 'index'])->name('bookings.index');
+    Route::get('/bookings/{booking}', [Studio\BookingController::class, 'show'])->name('bookings.show');
+    Route::post('/bookings/{booking}/accept', [Studio\BookingController::class, 'accept'])->name('bookings.accept');
+    Route::post('/bookings/{booking}/decline', [Studio\BookingController::class, 'decline'])->name('bookings.decline');
+    Route::post('/bookings/{booking}/complete', [Studio\BookingController::class, 'complete'])->name('bookings.complete');
+    Route::post('/bookings/{booking}/cancel', [Studio\BookingController::class, 'cancel'])->name('bookings.cancel');
+    Route::get('/earnings', Studio\EarningsController::class)->name('earnings');
     Route::view('/availability', 'studio.availability')->name('availability');
 });
 

@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\PaymentStatus;
 use App\Models\Booking;
 use App\Models\User;
 
@@ -19,6 +20,15 @@ class BookingPolicy
     public function pay(User $user, Booking $booking): bool
     {
         return $booking->customer_id === $user->id && $booking->isAwaitingPayment();
+    }
+
+    /** The stylist the booking is with: accept, decline, complete, cancel. Unpaid holds are not theirs to see yet. */
+    public function manage(User $user, Booking $booking): bool
+    {
+        return $user->isStylist()
+            && $user->stylist !== null
+            && $booking->stylist_id === $user->stylist->id
+            && $booking->payment_status !== PaymentStatus::Unpaid;
     }
 
     public function cancel(User $user, Booking $booking): bool

@@ -8,8 +8,13 @@
         ]
         : [
             ['overview', 'Overview', 'grid', route('studio.overview')],
+            ['bookings', 'Bookings', 'cal', route('studio.bookings.index')],
             ['availability', 'Availability', 'clock', route('studio.availability')],
+            ['earnings', 'Earnings', 'wallet', route('studio.earnings')],
         ];
+    $requestCount = $area === 'studio' && $user->stylist
+        ? \App\Models\Booking::where('stylist_id', $user->stylist->id)->requests()->count()
+        : 0;
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -29,7 +34,7 @@
             @endif
             <nav style="display:contents">
                 @foreach ($items as [$key, $label, $icon, $url])
-                    <a class="nv {{ $active === $key ? 'on' : '' }}" href="{{ $url }}" @if($active === $key) aria-current="page" @endif><x-icon :name="$icon" />{{ $label }}</a>
+                    <a class="nv {{ $active === $key ? 'on' : '' }}" href="{{ $url }}" @if($active === $key) aria-current="page" @endif><x-icon :name="$icon" />{{ $label }}@if ($key === 'bookings' && $requestCount)<span class="badge" style="position:static;margin-left:auto" aria-label="{{ $requestCount }} new {{ Str::plural('request', $requestCount) }}">{{ $requestCount }}</span>@endif</a>
                 @endforeach
             </nav>
             <span class="sp"></span>
