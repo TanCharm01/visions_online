@@ -76,6 +76,11 @@ class Booking extends Model
         return $this->hasMany(Payment::class)->latest('id');
     }
 
+    public function payout(): BelongsTo
+    {
+        return $this->belongsTo(Payout::class);
+    }
+
     public function slots(): HasMany
     {
         return $this->hasMany(BookingSlot::class);
@@ -116,6 +121,22 @@ class Booking extends Model
     public function scopeRequests(Builder $query): void
     {
         $query->forStudio()->where('status', BookingStatus::Pending->value);
+    }
+
+    /** Completed, paid and not yet included in a payout to the stylist. */
+    public function scopePayable(Builder $query): void
+    {
+        $query->where('status', BookingStatus::Completed->value)
+            ->whereNull('payout_id')
+            ->whereIn('payment_status', [PaymentStatus::DepositPaid->value, PaymentStatus::PaidInFull->value]);
+    }
+
+    /** Paid bookings that are going ahead or done: what counts as marketplace sales. */
+    public function scopeSold(Builder $query): void
+    {
+        $query->forStudio()
+            ->where('payment_status', '!=', PaymentStatus::Refunded->value)
+            ->whereIn('status', [BookingStatus::Pending->value, BookingStatus::Confirmed->value, BookingStatus::Completed->value]);
     }
 
     // ----- state -----
@@ -159,6 +180,27 @@ class Booking extends Model
             && $this->payment_status !== PaymentStatus::Refunded
             ? $this->amount_paid
             : 0;
+    }
+
+    /** What Visions keeps: the commission plus the booking fee. */
+    public function platformCut(): int
+    {
+        return $this->commission_amount + $this->booking_fee;
+    }
+
+    /**
+     * What Visions owes the stylist once the booking is completed. Visions holds what the
+     * client paid online; the stylist already took any balance in person on the day.
+     */
+    public function payoutDue(): int
+    {
+        return $this->amount_paid - $this->platformCut();
+    }
+
+    /** Status shown to the admin, which also sees unpaid checkout holds. */
+    public function adminStatusLabel(): string
+    {
+        return $this->isAwaitingPayment() ? 'Awaiting payment' : ($this->isRequest() ? 'New request' : $this->status->label());
     }
 
     public function balanceDue(): int

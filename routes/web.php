@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin;
 use App\Http\Controllers\Customer\AccountController;
 use App\Http\Controllers\Customer\BookingController;
 use App\Http\Controllers\Customer\PaymentController;
@@ -62,7 +63,14 @@ Route::middleware(['auth', 'role:stylist'])->prefix('studio')->name('studio.')->
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::view('/', 'admin.overview')->name('overview');
+    Route::get('/', Admin\OverviewController::class)->name('overview');
+    Route::get('/providers', [Admin\ProviderController::class, 'index'])->name('providers.index');
+    Route::patch('/providers/{stylist}', [Admin\ProviderController::class, 'update'])->name('providers.update');
+    Route::post('/providers/{stylist}/toggle', [Admin\ProviderController::class, 'toggle'])->name('providers.toggle');
+    Route::get('/bookings', [Admin\BookingController::class, 'index'])->name('bookings.index');
+    Route::patch('/bookings/{booking}', [Admin\BookingController::class, 'update'])->name('bookings.update');
+    Route::get('/payouts', [Admin\PayoutController::class, 'index'])->name('payouts.index');
+    Route::post('/payouts/{stylist}', [Admin\PayoutController::class, 'store'])->name('payouts.store');
 });
 
 /*
