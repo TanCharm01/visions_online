@@ -33,6 +33,7 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
 */
 Route::middleware(['auth', 'role:stylist'])->prefix('studio')->name('studio.')->group(function () {
     Route::view('/', 'studio.overview')->name('overview');
+    Route::view('/availability', 'studio.availability')->name('availability');
 });
 
 /*

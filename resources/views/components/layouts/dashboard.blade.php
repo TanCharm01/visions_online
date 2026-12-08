@@ -8,6 +8,7 @@
         ]
         : [
             ['overview', 'Overview', 'grid', route('studio.overview')],
+            ['availability', 'Availability', 'clock', route('studio.availability')],
         ];
 @endphp
 <!DOCTYPE html>

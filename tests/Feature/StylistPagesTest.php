@@ -75,7 +75,7 @@ test('hidden stylists and stylists without active services are not listed', func
     $this->get('/stylists')->assertDontSee('Hidden Hair')->assertDontSee('No Services Yet');
 });
 
-test('the profile shows active services, portfolio, hours, reviews and about', function () {
+test('the profile shows active services, portfolio, calendar, reviews and about', function () {
     $stylist = Stylist::factory()->houseCalls(4000, 'Osu, Labone')->withHours([1, 2], '09:00', '18:00')->create([
         'business_name' => 'Naa Test Braids',
         'bio' => 'Ten years of gentle braiding.',
@@ -93,7 +93,7 @@ test('the profile shows active services, portfolio, hours, reviews and about', f
         ->assertSee('GHS 650')
         ->assertDontSee('Secret Style')
         ->assertSee('Enlarge portfolio photo 1 of 1')
-        ->assertSeeInOrder(['Monday', '9:00 am to 6:00 pm', 'Wednesday', 'Closed'])
+        ->assertSee('Pick a day, then a start time.')
         ->assertSee('Gentle hands.')
         ->assertSee('Ten years of gentle braiding.')
         ->assertSee('Osu, Labone. Travel fee GHS 40.')

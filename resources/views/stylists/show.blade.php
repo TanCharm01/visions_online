@@ -98,29 +98,14 @@
                     @endif
                 </section>
 
-                {{-- Availability (the booking calendar replaces this in the next slice) --}}
+                {{-- Availability: live calendar of open days and start times --}}
                 <section role="tabpanel" id="panel-availability" aria-labelledby="tab-availability" tabindex="0" x-show="tab === 'availability'" @if ($tab !== 'availability') style="display:none" @endif>
-                    <h2 style="font-size:32px;margin-bottom:6px">Availability</h2>
-                    <p class="muted" style="margin-bottom:20px">
-                        @if ($next)
-                            Next available <b style="color:#2A1C15">{{ $next->format('l j F') }}</b>. Start times depend on how long your service takes.
-                        @else
-                            No open dates in the next few weeks.
-                        @endif
-                    </p>
-                    <div class="hours">
-                        @foreach ($week as $row)
-                            <div>
-                                <span>{{ $row['day'] }}</span>
-                                @if ($row['hours'])
-                                    <span>{{ \App\Support\Duration::clock($row['hours']->start_time) }} to {{ \App\Support\Duration::clock($row['hours']->end_time) }}</span>
-                                @else
-                                    <span class="off">Closed</span>
-                                @endif
-                            </div>
-                        @endforeach
-                    </div>
-                    <p class="muted" style="font-size:13px;margin-top:12px">Times show the first start and the latest finish.</p>
+                    @if ($stylist->activeServices->isEmpty())
+                        <h2 style="font-size:32px;margin-bottom:6px">Availability</h2>
+                        <p class="muted">Dates open once {{ $stylist->business_name }} lists a service.</p>
+                    @else
+                        <livewire:availability-calendar :stylist="$stylist" />
+                    @endif
                 </section>
 
                 {{-- Reviews --}}
