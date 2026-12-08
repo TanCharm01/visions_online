@@ -65,12 +65,36 @@ final class Art
         return self::CATEGORY_STYLE[$category] ?? 'knotless';
     }
 
-    /** Public URL of the real photo for a style key, or null if it has none. */
-    public static function photo(string $key): ?string
+    /**
+     * Public URL of the real photo for a style key, or null if it has none.
+     * With a $seed (portfolio grids), tiles step through the whole photo set starting
+     * from the style's own photo, so a grid does not repeat one picture.
+     */
+    public static function photo(string $key, ?int $seed = null): ?string
     {
         $name = self::PHOTOS[$key] ?? null;
+        if (! $name) {
+            return null;
+        }
 
-        return $name ? asset("images/styles/{$name}.jpg") : null;
+        if ($seed !== null) {
+            $names = self::photoNames();
+            $name = $names[(array_search($name, $names, true) + $seed) % count($names)];
+        }
+
+        return asset("images/styles/{$name}.jpg");
+    }
+
+    /** Second time round the photo set, a grid tile shows the photo mirrored. */
+    public static function photoMirrored(?int $seed): bool
+    {
+        return $seed !== null && intdiv($seed, count(self::photoNames())) % 2 === 1;
+    }
+
+    /** @return list<string> */
+    private static function photoNames(): array
+    {
+        return array_values(array_unique(self::PHOTOS));
     }
 
     /** SVG symbol href, e.g. "#sym-long". */

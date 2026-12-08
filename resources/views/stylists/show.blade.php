@@ -11,7 +11,7 @@
             </div>
         @endif
 
-        <x-art :style-key="$stylist->cover_art" :variant="1" class="pv-cover" :orbs="2" tag="Cover photo placeholder" style="position:relative" />
+        <x-art :style-key="$stylist->cover_art" :variant="1" class="pv-cover" :orbs="2" tag="Cover photo placeholder" wide style="position:relative" />
 
         <div class="pv-head">
             <x-avatar :name="$stylist->business_name" :colour="$stylist->avatar_colour" />
@@ -76,7 +76,7 @@
                             @endforeach
                         </div>
                         @if ($stylist->portfolioPhotos->contains(fn ($p) => ! $p->path))
-                            <p class="muted" style="font-size:13px;margin-top:14px">Illustrations are shown until the stylist uploads her own photos.</p>
+                            <p class="muted" style="font-size:13px;margin-top:14px">Sample photos are shown until the stylist uploads her own work.</p>
                         @endif
 
                         <template x-teleport="body">
