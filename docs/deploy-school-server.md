@@ -57,8 +57,9 @@ It writes `deploy\out\`:
    can change the paths in `index.php`.
 3. Upload `public_html\visions` into `public_html`.
 4. Right-click `visions_app/storage` and `visions_app/bootstrap/cache` >
-   **File permissions** > `775` with "Recurse into subdirectories". Use `777`
-   if the site later says it cannot write to storage.
+   **File permissions** > `777`, "Recurse into subdirectories", "Apply to all
+   files and directories". The web server runs as a different user from your
+   FTP account, so 775 is not enough: every page is then a plain HTTP 500.
 5. In phpMyAdmin select `ecommerce_2026a_tanatswa_mhiribidi`, then **Import** >
    `visions-live.sql`.
 6. Open the site URL.

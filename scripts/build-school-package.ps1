@@ -156,7 +156,8 @@ Upload with FileZilla (or any FTP program):
 2. public_html\$folder   -> inside public_html, so it becomes public_html/$folder
    (make sure .htaccess files are uploaded: in FileZilla, Server > Force showing hidden files)
 3. Right-click visions_app/storage and visions_app/bootstrap/cache > File permissions >
-   775 (or 777 if the site says it cannot write), "Recurse into subdirectories".
+   777, "Recurse into subdirectories", "Apply to all files and directories".
+   (The web server runs as another user; without this every page is a plain HTTP 500.)
 4. phpMyAdmin: select $($settings['DB_DATABASE']), Import > visions-live.sql
 5. Open $($settings['APP_URL'])
 
