@@ -5,6 +5,7 @@
     $items = $area === 'admin'
         ? [
             ['overview', 'Overview', 'grid', route('admin.overview')],
+            ['applications', 'Applications', 'users', route('admin.applications.index')],
             ['providers', 'Providers', 'user', route('admin.providers.index')],
             ['bookings', 'All bookings', 'cal', route('admin.bookings.index')],
             ['payouts', 'Payouts', 'wallet', route('admin.payouts.index')],
@@ -23,6 +24,7 @@
         $area === 'admin' => \App\Models\Booking::requests()->count(),
         default => 0,
     };
+    $applicationCount = $area === 'admin' ? \App\Models\StylistApplication::pending()->count() : 0;
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -42,7 +44,7 @@
             @endif
             <nav style="display:contents">
                 @foreach ($items as [$key, $label, $icon, $url])
-                    <a class="nv {{ $active === $key ? 'on' : '' }}" href="{{ $url }}" @if($active === $key) aria-current="page" @endif><x-icon :name="$icon" />{{ $label }}@if ($key === 'bookings' && $requestCount)<span class="badge" style="position:static;margin-left:auto" aria-label="{{ $requestCount }} new {{ Str::plural('request', $requestCount) }}">{{ $requestCount }}</span>@endif</a>
+                    <a class="nv {{ $active === $key ? 'on' : '' }}" href="{{ $url }}" @if($active === $key) aria-current="page" @endif><x-icon :name="$icon" />{{ $label }}@if ($key === 'bookings' && $requestCount)<span class="badge" style="position:static;margin-left:auto" aria-label="{{ $requestCount }} new {{ Str::plural('request', $requestCount) }}">{{ $requestCount }}</span>@endif @if ($key === 'applications' && $applicationCount)<span class="badge" style="position:static;margin-left:auto" aria-label="{{ $applicationCount }} waiting">{{ $applicationCount }}</span>@endif</a>
                 @endforeach
             </nav>
             <span class="sp"></span>

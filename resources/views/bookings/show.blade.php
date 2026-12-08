@@ -69,6 +69,10 @@
                 </div>
             </div>
 
+            @if ($status === \App\Enums\BookingStatus::Completed)
+                @include('bookings.partials.review')
+            @endif
+
             <div class="cta" style="justify-content:center">
                 @can('pay', $booking)
                     <a class="btn" href="{{ route('payments.create', $booking) }}">Pay {{ money($booking->amount_due_now) }}</a>

@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\BookingStatus;
 use App\Enums\PaymentStatus;
 use App\Models\Booking;
 use App\Models\User;
@@ -34,5 +35,13 @@ class BookingPolicy
     public function cancel(User $user, Booking $booking): bool
     {
         return $booking->customer_id === $user->id && $booking->canBeCancelledByCustomer();
+    }
+
+    /** Only the customer, only once the appointment is completed, and only once. */
+    public function review(User $user, Booking $booking): bool
+    {
+        return $booking->customer_id === $user->id
+            && $booking->status === BookingStatus::Completed
+            && ! $booking->review()->exists();
     }
 }

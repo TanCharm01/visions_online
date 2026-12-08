@@ -22,6 +22,9 @@
                 <button type="button" class="btn ghost sm" @click="confirmCancel = true">Cancel</button>
             @endcan
         @else
+            @can('review', $booking)
+                <a class="btn sm" href="{{ route('bookings.show', $booking) }}#review">Leave a review</a>
+            @endcan
             <a class="btn ghost sm" href="{{ route('stylists.show', $booking->stylist) }}">Book again</a>
         @endif
     </div>

@@ -26,6 +26,11 @@ class Review extends Model
         return $this->belongsTo(User::class, 'customer_id');
     }
 
+    public function booking(): BelongsTo
+    {
+        return $this->belongsTo(Booking::class);
+    }
+
     public function stylist(): BelongsTo
     {
         return $this->belongsTo(Stylist::class);

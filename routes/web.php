@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\Admin;
+use App\Http\Controllers\BecomeStylistController;
 use App\Http\Controllers\Customer\AccountController;
 use App\Http\Controllers\Customer\BookingController;
 use App\Http\Controllers\Customer\PaymentController;
+use App\Http\Controllers\Customer\ReviewController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\StripeWebhookController;
 use App\Http\Controllers\Studio;
@@ -14,12 +16,12 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 | Public marketplace
 |--------------------------------------------------------------------------
-| Become-a-stylist is a placeholder until slice 8.
 */
 Route::get('/', HomeController::class)->name('home');
 Route::get('/stylists', [StylistController::class, 'index'])->name('stylists.index');
 Route::get('/stylists/{stylist:slug}', [StylistController::class, 'show'])->name('stylists.show');
-Route::view('/become-a-stylist', 'pages.placeholder', ['title' => 'Become a Visions stylist', 'eyebrow' => 'Become a provider'])->name('become');
+Route::get('/become-a-stylist', [BecomeStylistController::class, 'show'])->name('become');
+Route::post('/become-a-stylist', [BecomeStylistController::class, 'store'])->middleware(['auth', 'role:customer', 'throttle:5,1'])->name('become.store');
 
 /*
 |--------------------------------------------------------------------------
@@ -34,6 +36,7 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::post('/book/{stylist:slug}', [BookingController::class, 'store'])->middleware('throttle:10,1')->name('bookings.store');
     Route::get('/bookings/{booking}', [BookingController::class, 'show'])->name('bookings.show');
     Route::post('/bookings/{booking}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
+    Route::post('/bookings/{booking}/review', [ReviewController::class, 'store'])->middleware('throttle:10,1')->name('bookings.review');
 
     Route::get('/bookings/{booking}/pay', [PaymentController::class, 'create'])->name('payments.create');
     Route::post('/bookings/{booking}/pay', [PaymentController::class, 'store'])->middleware('throttle:10,1')->name('payments.store');
@@ -76,6 +79,9 @@ Route::middleware(['auth', 'role:stylist'])->prefix('studio')->name('studio.')->
 */
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', Admin\OverviewController::class)->name('overview');
+    Route::get('/applications', [Admin\ApplicationController::class, 'index'])->name('applications.index');
+    Route::post('/applications/{application}/approve', [Admin\ApplicationController::class, 'approve'])->name('applications.approve');
+    Route::post('/applications/{application}/reject', [Admin\ApplicationController::class, 'reject'])->name('applications.reject');
     Route::get('/providers', [Admin\ProviderController::class, 'index'])->name('providers.index');
     Route::patch('/providers/{stylist}', [Admin\ProviderController::class, 'update'])->name('providers.update');
     Route::post('/providers/{stylist}/toggle', [Admin\ProviderController::class, 'toggle'])->name('providers.toggle');

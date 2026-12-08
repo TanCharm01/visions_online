@@ -40,6 +40,11 @@ class User extends Authenticatable
     }
 
     /** Bookings made by this user as a customer. */
+    public function stylistApplications(): HasMany
+    {
+        return $this->hasMany(StylistApplication::class)->latest()->latest('id');
+    }
+
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class, 'customer_id');

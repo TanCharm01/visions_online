@@ -12,6 +12,18 @@
         <div class="kpi"><small>Rating</small><b>{{ $stylist->ratingLabel() }}</b><span>{{ $stylist->reviewCountLabel() }}</span></div>
     </div>
 
+    @php
+        $missing = collect([
+            $stylist->activeServices()->exists() ? null : ['add a service', route('studio.services.create')],
+            $stylist->weeklyHours()->exists() ? null : ['set your working hours', route('studio.availability')],
+        ])->filter();
+    @endphp
+    @if ($missing->isNotEmpty())
+        <div class="note" style="margin-bottom:18px;background:#FDF0E8"><x-icon name="info" /><span><b>Clients can't book you yet.</b> To go live,
+            @foreach ($missing as [$label, $url])<a class="link" href="{{ $url }}">{{ $label }}</a>{{ $loop->last ? '.' : ' and ' }}@endforeach
+        </span></div>
+    @endif
+
     @if ($toComplete > 0)
         <div class="note" style="margin-bottom:18px"><x-icon name="check" /><span>{{ $toComplete }} past {{ Str::plural('appointment', $toComplete) }} still {{ $toComplete === 1 ? 'needs' : 'need' }} marking complete. <a class="link" href="{{ route('studio.bookings.index', ['tab' => 'past']) }}">Review past bookings</a></span></div>
     @endif
