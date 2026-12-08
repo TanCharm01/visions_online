@@ -7,7 +7,8 @@
 |
 | Everything the client may want to change lives here. Values marked
 | "illustrative" come from the prototype and still need sign-off from
-| the platform owner. Money is in pesewas (1 GHS = 100 pesewas).
+| the platform owner. Money is in cents (1 USD = 100 cents). The client
+| runs the business from Oxon Hill, Maryland, and charges in US dollars.
 |
 */
 
@@ -16,16 +17,18 @@ return [
     'brand' => [
         'name' => 'Visions Braid Bar',
         'tagline' => 'A marketplace connecting hair stylists with clients, at the studio or at your door.',
+        'location' => 'Oxon Hill, Maryland',
         'instagram' => 'https://www.instagram.com/visionsbraidbar/',
         'facebook' => 'https://www.facebook.com/myvisionsbraidbar/',
         // Client decision: replace with the real platform contact details.
         'contact_email' => env('VISIONS_CONTACT_EMAIL', 'hello@visionsbraidbar.example'),
-        'contact_phone' => env('VISIONS_CONTACT_PHONE', '+233 00 000 0000'),
+        'contact_phone' => env('VISIONS_CONTACT_PHONE', '(301) 555-0100'),
     ],
 
     'currency' => [
-        'code' => 'GHS',
-        'minor_units' => 100, // pesewas per cedi
+        'code' => 'USD',
+        'symbol' => '$',
+        'minor_units' => 100, // cents per dollar
     ],
 
     'pricing' => [
@@ -59,24 +62,20 @@ return [
     ],
 
     'payments' => [
-        // 'simulated' for demos; 'paystack' once the client has a Paystack account.
+        // 'simulated' for demos; 'stripe' with Stripe test or live keys.
         'gateway' => env('PAYMENT_GATEWAY', 'simulated'),
-        'momo_networks' => [
-            'mtn' => ['name' => 'MTN MoMo', 'hex' => '#FFCC00', 'paystack' => 'mtn'],
-            'telecel' => ['name' => 'Telecel Cash', 'hex' => '#E60000', 'paystack' => 'vod'],
-            'airteltigo' => ['name' => 'AirtelTigo', 'hex' => '#1B4F9C', 'paystack' => 'atl'],
-        ],
     ],
 
     'catalogue' => [
         'categories' => ['Braids', 'Cornrows', 'Twists & Locs', 'Natural Hair', 'Updos & Styled'],
-        'areas' => ['Osu', 'East Legon', 'Madina', 'Cantonments', 'Tema', 'Adum, Kumasi'],
-        // Hair length options shown on every booking card (price in pesewas, extra time in minutes).
+        // Client decision: the areas customers can filter by (Washington DC metro, around Oxon Hill).
+        'areas' => ['Oxon Hill', 'National Harbor', 'Fort Washington', 'Temple Hills', 'Washington, DC', 'Alexandria'],
+        // Illustrative: hair length options on every booking card (price in cents, extra time in minutes).
         'lengths' => [
             'shoulder' => ['label' => 'Shoulder', 'price' => 0, 'minutes' => 0],
-            'mid-back' => ['label' => 'Mid-back', 'price' => 10000, 'minutes' => 30],
-            'waist' => ['label' => 'Waist', 'price' => 20000, 'minutes' => 60],
-            'knee' => ['label' => 'Knee', 'price' => 35000, 'minutes' => 90],
+            'mid-back' => ['label' => 'Mid-back', 'price' => 2500, 'minutes' => 30],
+            'waist' => ['label' => 'Waist', 'price' => 5000, 'minutes' => 60],
+            'knee' => ['label' => 'Knee', 'price' => 9000, 'minutes' => 90],
         ],
         'default_length' => 'mid-back',
     ],

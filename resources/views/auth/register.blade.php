@@ -15,7 +15,7 @@
             </div>
             <div class="fg">
                 <label for="rph">Phone</label>
-                <input id="rph" name="phone" class="in @error('phone') err @enderror" placeholder="024 000 0000" autocomplete="tel" inputmode="tel" value="{{ old('phone') }}" required @error('phone') aria-invalid="true" aria-describedby="phone-error" @enderror>
+                <input id="rph" name="phone" class="in @error('phone') err @enderror" placeholder="(301) 555-0123" autocomplete="tel" inputmode="tel" value="{{ old('phone') }}" required @error('phone') aria-invalid="true" aria-describedby="phone-error" @enderror>
                 <x-field-error for="phone" />
             </div>
         </div>

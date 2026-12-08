@@ -30,7 +30,7 @@ Step 1 of the brief: routes, schema, models and build order, based on a full rea
 | Admin | **Plain Blade, not Filament** | The prototype's admin is a custom design: espresso sidebar, KPI cards, styled tables. Filament would look like Filament. The stylist dashboard uses the same shell, so it's built once and used twice. |
 | CSS | Tailwind with brand tokens (`cream`, `espresso`, `coral`, `peach`, plus the prototype's secondary tones), fonts Cormorant Garamond, Jost and Pinyon Script, self-hosted with `@fontsource` | No calls to Google Fonts |
 | Images | SVG "illustration" placeholders from the prototype as a Blade `<x-art>` component. Real uploads go to the `public` disk; the disk name comes from config, so S3 is a `.env` change. | Matches the prototype's placeholder look |
-| Money | Integers in **pesewas**, formatted by one helper: `GHS 1,050` | No rounding drift; consistent formatting |
+| Money | Integers in **cents**, formatted by one helper: `$1,050` | No rounding drift; consistent formatting |
 | Mail | Queued notifications, `MAIL_MAILER=log`, `QUEUE_CONNECTION=database` | As requested |
 
 ---
@@ -237,7 +237,7 @@ Each item has a default I'll use unless you say otherwise.
 | **D8** | Extras the prototype shows that the brief doesn't list | Customer **cancel booking**; admin **provider active toggle**; admin can **edit booking and payment status**; stylist **service visibility toggle**; account **Profile tab with saved address** | (not listed) | **Build them**, since the prototype is the source of truth. |
 | **D9** | Leave a review | Not shown (past bookings only have "Book again") | Required | **Add a "Leave a review" button and modal** on previous bookings, styled like the prototype's modals. This is the one screen I'll design myself. |
 | **D10** | Seeded ratings | Naa 4.9 (128 reviews), Abena 4.6 (203), … | Seeders with realistic data | Ratings are **computed from real review rows**, so seeded counts will be smaller (about 4–8 each). Averages will be close to the prototype's. |
-| **D11** | Location | Areas are in Accra and Kumasi; currency GHS | Client salon in Oxon Hill, USA, run from Ghana | **Keep the Ghana areas and GHS.** Areas are a config list the client can edit. |
+| **D11** | Location | Areas are in Accra and Kumasi; currency GHS | Client salon in Oxon Hill, USA | **Changed on 2026-12-08: US market.** Customers are in the US and pay in **US dollars** (amounts in cents). Areas are around Oxon Hill, MD (Oxon Hill, National Harbor, Fort Washington, Temple Hills, Washington DC, Alexandria), the timezone is `America/New_York`, and phone numbers are US format. Seeded prices are illustrative DC-area prices the client can change. |
 
 ### Client decisions (flag only; defaults let me keep building)
 
@@ -258,3 +258,14 @@ Each item has a default I'll use unless you say otherwise.
 | Stylist | `naa@visions.test` (Naa Adjeley Braids); the other five stylists get similar logins |
 | Customer | `ama@visions.test` (Ama Mensah, with upcoming, pending and completed bookings as in the prototype) |
 | Applicant | two pending applications (Maame Plaits & Beauty, Adjoa Locs Lounge) |
+
+
+---
+
+## 9. Change of direction (2026-12-08): US market and Stripe
+
+The client confirmed her customers are in the US and pay in dollars, and she prefers **Stripe**. This replaces Paystack in slice 6:
+
+- **Stripe** (test mode for the demo, live keys later) handles card payments, plus wallet methods Stripe offers in the US.
+- The brief asks for "mobile money and card payment or PayPal". In the US the mobile-money equivalent is a phone wallet, so the plan is to offer one through Stripe (for example Cash App Pay, Apple Pay or Google Pay) alongside cards. Confirm with the lecturer that this counts.
+- The simulated gateway stays for offline demos.

@@ -20,86 +20,90 @@ use Illuminate\Support\Str;
  */
 class StylistsSeeder extends Seeder
 {
-    /** Service templates (prototype `T`). Price in GHS, duration in hours. */
+    /**
+     * Service templates (prototype `T`). Price in US dollars (illustrative, typical for the
+     * Washington DC area; the client sets the real prices), duration in hours.
+     */
     public const SERVICES = [
-        'knotless' => ['Knotless Braids', 'Braids', 650, 6, 'Feather-light braids that start flat at the root.'],
-        'boho' => ['Boho Braids', 'Braids', 750, 7, 'Knotless braids with soft, curly boho ends.'],
-        'box' => ['Box Braids', 'Braids', 450, 6.5, 'Classic square-parted protective braids.'],
-        'fulani' => ['Fulani Braids', 'Cornrows', 400, 3.5, 'Centre-part cornrows with side tails and gold beads.'],
-        'stitch' => ['Stitch Cornrows', 'Cornrows', 350, 3, 'Crisp, graphic stitched partings.'],
-        'feedin' => ['Feed-in Braids', 'Cornrows', 300, 3, 'Tapered cornrows with a seamless, natural flow.'],
-        'passion' => ['Passion Twists', 'Twists & Locs', 600, 5.5, 'Wavy, lightweight twists with bohemian movement.'],
-        'faux' => ['Faux Locs', 'Twists & Locs', 700, 6, 'Soft, natural-looking faux locs.'],
-        'locs' => ['Loc Retwist', 'Natural Hair', 250, 2.5, 'Tidy, healthy retwist for mature locs.'],
-        'silk' => ['Silk Press', 'Natural Hair', 300, 2.5, 'Smooth, shiny, bouncy straight hair.'],
-        'wash' => ['Wash and Style', 'Natural Hair', 200, 2, 'Cleanse, condition and a defined style.'],
-        'goddess' => ['Goddess Braids', 'Updos & Styled', 550, 5, 'Sculpted braids swept into a crown.'],
-        'bridal' => ['Bridal Updo', 'Updos & Styled', 500, 3, 'Elegant updo styled for your big day.'],
+        'knotless' => ['Knotless Braids', 'Braids', 250, 6, 'Feather-light braids that start flat at the root.'],
+        'boho' => ['Boho Braids', 'Braids', 300, 7, 'Knotless braids with soft, curly boho ends.'],
+        'box' => ['Box Braids', 'Braids', 220, 6.5, 'Classic square-parted protective braids.'],
+        'fulani' => ['Fulani Braids', 'Cornrows', 180, 3.5, 'Centre-part cornrows with side tails and gold beads.'],
+        'stitch' => ['Stitch Cornrows', 'Cornrows', 150, 3, 'Crisp, graphic stitched partings.'],
+        'feedin' => ['Feed-in Braids', 'Cornrows', 140, 3, 'Tapered cornrows with a seamless, natural flow.'],
+        'passion' => ['Passion Twists', 'Twists & Locs', 220, 5.5, 'Wavy, lightweight twists with bohemian movement.'],
+        'faux' => ['Faux Locs', 'Twists & Locs', 260, 6, 'Soft, natural-looking faux locs.'],
+        'locs' => ['Loc Retwist', 'Natural Hair', 100, 2.5, 'Tidy, healthy retwist for mature locs.'],
+        'silk' => ['Silk Press', 'Natural Hair', 95, 2.5, 'Smooth, shiny, bouncy straight hair.'],
+        'wash' => ['Wash and Style', 'Natural Hair', 70, 2, 'Cleanse, condition and a defined style.'],
+        'goddess' => ['Goddess Braids', 'Updos & Styled', 200, 5, 'Sculpted braids swept into a crown.'],
+        'bridal' => ['Bridal Updo', 'Updos & Styled', 180, 3, 'Elegant updo styled for your big day.'],
     ];
 
-    /** Prototype add-ons (GHS), seeded per service (decision D2). */
+    /** Prototype add-ons (US dollars, illustrative), seeded per service (decision D2). */
     public const ADDONS = [
-        'Curly ends' => 60,
-        'Beads' => 40,
-        'Gold cuffs' => 30,
-        'Wash and blow-dry' => 80,
+        'Curly ends' => 30,
+        'Beads' => 15,
+        'Gold cuffs' => 10,
+        'Wash and blow-dry' => 35,
     ];
 
     /**
-     * Prototype providers. days = [Sun … Sat] working flags; mult scales template prices;
+     * Prototype providers, placed around the client's base in Oxon Hill, Maryland.
+     * days = [Sun … Sat] working flags; mult scales template prices; travel in dollars;
      * ratings = the seeded review scores.
      */
     public const STYLISTS = [
         'naa' => [
-            'name' => 'Naa Adjeley Braids', 'area' => 'Osu',
+            'name' => 'Naa Adjeley Braids', 'area' => 'Oxon Hill',
             'tagline' => 'Knotless and boho braids, made gentle.',
-            'bio' => 'Naa has braided for over a decade and is known for light, tension-free knotless braids. She works from her studio in Osu and travels to clients across central Accra.',
-            'studio' => true, 'house' => true, 'travel' => 40, 'coverage' => 'Osu, Labone, Cantonments, Airport Residential',
+            'bio' => 'Naa has braided for over a decade and is known for light, tension-free knotless braids. She works from her studio in Oxon Hill and travels to clients across Prince George\'s County.',
+            'studio' => true, 'house' => true, 'travel' => 25, 'coverage' => 'Oxon Hill, National Harbor, Temple Hills, Fort Washington',
             'mult' => 1, 'svcs' => ['knotless', 'boho', 'box', 'passion'], 'cover' => 'knotless',
             'days' => [0, 0, 1, 1, 1, 1, 1], 'start' => '09:00', 'end' => '18:00',
             'ratings' => [5, 5, 5, 5, 5, 5, 5, 4],
         ],
         'esi' => [
-            'name' => 'Esi Crown Studio', 'area' => 'East Legon',
+            'name' => 'Esi Crown Studio', 'area' => 'Temple Hills',
             'tagline' => 'Sharp cornrows, stitch work and Fulani styles.',
-            'bio' => 'Esi specialises in precise cornrows and heritage styles. Her East Legon studio is calm, spotless and built for long sittings.',
+            'bio' => 'Esi specialises in precise cornrows and heritage styles. Her Temple Hills studio is calm, spotless and built for long sittings.',
             'studio' => true, 'house' => false, 'travel' => 0, 'coverage' => '',
             'mult' => 0.95, 'svcs' => ['fulani', 'stitch', 'feedin', 'goddess'], 'cover' => 'fulani',
             'days' => [0, 1, 1, 1, 1, 1, 1], 'start' => '08:00', 'end' => '17:00',
             'ratings' => [5, 5, 5, 5, 4],
         ],
         'kukua' => [
-            'name' => 'Kukua Twists & Locs', 'area' => 'Madina',
+            'name' => 'Kukua Twists & Locs', 'area' => 'Fort Washington',
             'tagline' => 'Twists and faux locs, brought to your door.',
             'bio' => 'Kukua is a mobile stylist. She brings everything she needs to your home and sets up in under ten minutes.',
-            'studio' => false, 'house' => true, 'travel' => 60, 'coverage' => 'Madina, Adenta, East Legon, Legon',
+            'studio' => false, 'house' => true, 'travel' => 35, 'coverage' => 'Fort Washington, Oxon Hill, National Harbor, Temple Hills',
             'mult' => 1, 'svcs' => ['passion', 'faux', 'locs', 'boho'], 'cover' => 'passion',
             'days' => [1, 0, 1, 1, 1, 1, 1], 'start' => '09:00', 'end' => '18:00',
             'ratings' => [5, 5, 5, 5, 4, 4],
         ],
         'yaa' => [
-            'name' => 'Yaa Updo Atelier', 'area' => 'Cantonments',
+            'name' => 'Yaa Updo Atelier', 'area' => 'National Harbor',
             'tagline' => 'Goddess braids, bridal updos and silk press.',
-            'bio' => 'Yaa styles brides and event guests across Accra. Book her early in wedding season.',
-            'studio' => true, 'house' => true, 'travel' => 80, 'coverage' => 'Cantonments, Osu, Airport, Ridge',
+            'bio' => 'Yaa styles brides and event guests across the DC area. Book her early in wedding season.',
+            'studio' => true, 'house' => true, 'travel' => 45, 'coverage' => 'National Harbor, Oxon Hill, Alexandria, Washington, DC',
             'mult' => 1.25, 'svcs' => ['goddess', 'bridal', 'silk', 'knotless'], 'cover' => 'goddess',
             'days' => [0, 0, 0, 1, 1, 1, 1], 'start' => '10:00', 'end' => '19:00',
             'ratings' => [5, 5, 5, 5, 5, 5, 4],
         ],
         'abena' => [
-            'name' => 'Abena Hair Bar', 'area' => 'Tema',
+            'name' => 'Abena Hair Bar', 'area' => 'Washington, DC',
             'tagline' => 'Box braids and feed-ins at friendly prices.',
-            'bio' => 'Abena runs a busy Tema studio with fast, neat box braids and feed-ins.',
+            'bio' => 'Abena runs a busy studio in Southeast DC with fast, neat box braids and feed-ins.',
             'studio' => true, 'house' => false, 'travel' => 0, 'coverage' => '',
             'mult' => 0.85, 'svcs' => ['box', 'feedin', 'stitch', 'fulani'], 'cover' => 'box',
             'days' => [0, 1, 1, 1, 1, 1, 1], 'start' => '08:00', 'end' => '18:00',
             'ratings' => [5, 5, 4, 5, 4],
         ],
         'efia' => [
-            'name' => 'Efia Natural Roots', 'area' => 'Adum, Kumasi',
+            'name' => 'Efia Natural Roots', 'area' => 'Alexandria',
             'tagline' => 'Locs, silk press and healthy natural hair.',
-            'bio' => 'Efia focuses on healthy natural hair, locs and gentle styling in the heart of Kumasi.',
-            'studio' => true, 'house' => true, 'travel' => 50, 'coverage' => 'Adum, Bantama, Asokwa',
+            'bio' => 'Efia focuses on healthy natural hair, locs and gentle styling in Old Town Alexandria.',
+            'studio' => true, 'house' => true, 'travel' => 30, 'coverage' => 'Alexandria, National Harbor',
             'mult' => 0.9, 'svcs' => ['locs', 'silk', 'wash', 'passion'], 'cover' => 'locs',
             'days' => [0, 1, 1, 1, 1, 1, 0], 'start' => '09:00', 'end' => '17:00',
             'ratings' => [5, 5, 5, 4, 5],
@@ -114,7 +118,7 @@ class StylistsSeeder extends Seeder
             'Easy to book, and the calendar showed exactly when she was free.',
             'My braids were neat, light and not tight at all. I slept well the same night.',
             'She explained the aftercare and the style lasted almost eight weeks.',
-            'Clean space, good music and the time flew. Worth every cedi.',
+            'Clean space, good music and the time flew. Worth every penny.',
             'The travel fee was clear upfront and she arrived with everything she needed.',
             'Parts were crisp and even. I have had so many compliments.',
         ],
@@ -184,16 +188,16 @@ class StylistsSeeder extends Seeder
                 'name' => $name,
                 'category' => $category,
                 'description' => $description,
-                // Prototype: round(price × mult / 10) × 10, in GHS.
-                'price' => (int) (round($price * $data['mult'] / 10) * 10) * 100,
+                // Scaled by the stylist's multiplier and rounded to the nearest $5, in cents.
+                'price' => (int) (round($price * $data['mult'] / 5) * 5) * 100,
                 'duration_min' => (int) round($hours * 60),
                 'art_key' => $key,
                 'is_active' => true,
                 'sort' => $sort,
             ]);
 
-            foreach ($this->addonsFor($key, $category) as $addon => $ghs) {
-                $service->addons()->create(['name' => $addon, 'price' => $ghs * 100]);
+            foreach ($this->addonsFor($key, $category) as $addon => $dollars) {
+                $service->addons()->create(['name' => $addon, 'price' => $dollars * 100]);
             }
         }
     }

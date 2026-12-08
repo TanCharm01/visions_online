@@ -21,11 +21,11 @@ use Livewire\Livewire;
 beforeEach(function () {
     Carbon::setTestNow('2026-12-02 10:00'); // a Wednesday
 
-    // Works Thursdays 9:00 to 18:00, studio and house calls (travel GHS 40, Osu and Labone).
-    $this->stylist = Stylist::factory()->houseCalls(4000, 'Osu, Labone')->withHours([4], '09:00', '18:00')->create();
-    $this->service = Service::factory()->for($this->stylist)->create(['name' => 'Knotless Braids', 'price' => 65000, 'duration_min' => 180]);
-    $this->beads = $this->service->addons()->create(['name' => 'Beads', 'price' => 4000]);
-    $this->customer = User::factory()->customer()->create(['name' => 'Ama Mensah', 'phone' => '024 123 4567']);
+    // Works Thursdays 9:00 to 18:00, studio and house calls (travel $25, Oxon Hill and National Harbor).
+    $this->stylist = Stylist::factory()->houseCalls(2500, 'Oxon Hill, National Harbor')->withHours([4], '09:00', '18:00')->create();
+    $this->service = Service::factory()->for($this->stylist)->create(['name' => 'Knotless Braids', 'price' => 25000, 'duration_min' => 180]);
+    $this->beads = $this->service->addons()->create(['name' => 'Beads', 'price' => 1500]);
+    $this->customer = User::factory()->customer()->create(['name' => 'Ama Mensah', 'phone' => '(301) 555-0102']);
 });
 
 afterEach(fn () => Carbon::setTestNow());
@@ -41,7 +41,7 @@ function bookingForm(array $overrides = []): array
         'time' => '09:00',
         'contact_name' => 'Ama Mensah',
         'contact_email' => 'ama@example.com',
-        'contact_phone' => '024 123 4567',
+        'contact_phone' => '(301) 555-0102',
     ], $overrides);
 }
 
@@ -60,15 +60,15 @@ test('prices follow the prototype: subtotal, booking fee, travel, deposit, commi
     ]);
     $price = app(PriceCalculator::class)->price($quote);
 
-    // 650 + 100 (mid-back) + 40 (beads) = 790; fee 5% = 39.50; travel 40; total 869.50
-    expect($price->subtotal)->toBe(79000)
-        ->and($price->bookingFee)->toBe(3950)
-        ->and($price->travelFee)->toBe(4000)
-        ->and($price->total)->toBe(86950)
-        ->and($price->deposit)->toBe(26085)               // 30% of the total
-        ->and($price->commission)->toBe(11850)            // 15% of the subtotal
-        ->and($price->stylistEarnings)->toBe(71150)       // subtotal - commission + travel
-        ->and($price->platformRevenue())->toBe(15800)     // commission + booking fee
+    // 250 + 25 (mid-back) + 15 (beads) = 290; fee 5% = 14.50; travel 25; total 329.50
+    expect($price->subtotal)->toBe(29000)
+        ->and($price->bookingFee)->toBe(1450)
+        ->and($price->travelFee)->toBe(2500)
+        ->and($price->total)->toBe(32950)
+        ->and($price->deposit)->toBe(9885)                // 30% of the total
+        ->and($price->commission)->toBe(4350)             // 15% of the subtotal
+        ->and($price->stylistEarnings)->toBe(27150)       // subtotal - commission + travel
+        ->and($price->platformRevenue())->toBe(5800)      // commission + booking fee
         ->and($quote->minutes())->toBe(210);              // 3 hrs + 30 min for mid-back
 });
 
@@ -128,7 +128,7 @@ test('checkout shows the summary for an open time and turns away a closed one', 
         ->assertOk()
         ->assertSee('Confirm your booking')
         ->assertSee('Thursday 3 December')
-        ->assertSee('GHS 682.50'); // 650 + 5% booking fee
+        ->assertSee('$262.50'); // 250 + 5% booking fee
 
     $this->actingAs($this->customer)
         ->get(route('bookings.create', ['stylist' => $this->stylist, 'service' => $this->service->id, 'length' => 'shoulder', 'mode' => 'studio', 'date' => '2026-12-04', 'time' => '09:00']))
@@ -146,9 +146,9 @@ test('a customer books a time: the booking is saved with its prices and holds th
         ->and($booking->payment_status)->toBe(PaymentStatus::Unpaid)
         ->and($booking->starts_at->format('Y-m-d H:i'))->toBe('2026-12-03 09:00')
         ->and($booking->ends_at->format('H:i'))->toBe('12:30')
-        ->and($booking->subtotal)->toBe(79000)
-        ->and($booking->total)->toBe(82950)
-        ->and($booking->amount_due_now)->toBe(24885)
+        ->and($booking->subtotal)->toBe(29000)
+        ->and($booking->total)->toBe(30450)
+        ->and($booking->amount_due_now)->toBe(9135)
         ->and($booking->addons->pluck('name')->all())->toBe(['Beads'])
         ->and($booking->slots()->count())->toBe(7) // 9:00 … 12:00, seven 30-minute blocks
         ->and($booking->expires_at->format('H:i'))->toBe('10:15');
@@ -158,10 +158,10 @@ test('a customer books a time: the booking is saved with its prices and holds th
 
 test('house calls need an address in one of the stylist\'s areas', function () {
     book($this->customer, ['mode' => 'house_call'])->assertSessionHasErrors(['address_line', 'address_area']);
-    book($this->customer, ['mode' => 'house_call', 'address_line' => '12 Palm St', 'address_area' => 'Tema'])->assertSessionHasErrors('address_area');
-    book($this->customer, ['mode' => 'house_call', 'address_line' => '12 Palm St', 'address_area' => 'Labone'])->assertSessionHasNoErrors();
+    book($this->customer, ['mode' => 'house_call', 'address_line' => '12 Palm St', 'address_area' => 'Alexandria'])->assertSessionHasErrors('address_area');
+    book($this->customer, ['mode' => 'house_call', 'address_line' => '12 Palm St', 'address_area' => 'National Harbor'])->assertSessionHasNoErrors();
 
-    expect(Booking::sole()->travel_fee)->toBe(4000)->and(Booking::sole()->address_area)->toBe('Labone');
+    expect(Booking::sole()->travel_fee)->toBe(2500)->and(Booking::sole()->address_area)->toBe('National Harbor');
 });
 
 /*

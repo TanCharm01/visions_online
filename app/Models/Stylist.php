@@ -118,7 +118,7 @@ class Stylist extends Model
         return $this->review_count.' '.str('review')->plural($this->review_count);
     }
 
-    /** Lowest active service price, in pesewas. Uses a withMin() value when present. */
+    /** Lowest active service price, in cents. Uses a withMin() value when present. */
     public function fromPrice(): int
     {
         if (array_key_exists('active_services_min_price', $this->attributes)) {

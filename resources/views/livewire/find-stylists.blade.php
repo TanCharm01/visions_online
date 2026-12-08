@@ -14,8 +14,8 @@
             @foreach (config('visions.catalogue.areas') as $a)<option value="{{ $a }}">{{ $a }}</option>@endforeach
         </select>
         <label class="rng" x-data>
-            Up to <b x-text="$wire.max >= {{ $sliderMax }} ? 'Any price' : 'GHS ' + Number($wire.max).toLocaleString('en-US')">{{ $max >= $sliderMax ? 'Any price' : money($max * 100) }}</b>
-            <input type="range" min="{{ $sliderMin }}" max="{{ $sliderMax }}" step="50" wire:model.live.debounce.250ms="max" aria-label="Maximum starting price">
+            Up to <b x-text="$wire.max >= {{ $sliderMax }} ? 'Any price' : '$' + Number($wire.max).toLocaleString('en-US')">{{ $max >= $sliderMax ? 'Any price' : money($max * 100) }}</b>
+            <input type="range" min="{{ $sliderMin }}" max="{{ $sliderMax }}" step="25" wire:model.live.debounce.250ms="max" aria-label="Maximum starting price">
         </label>
         <select class="sel" style="width:auto;min-width:190px;border-radius:999px" aria-label="Sort" wire:model.live="sort">
             @foreach ($sorts as $value => $label)<option value="{{ $value }}">{{ $label }}</option>@endforeach

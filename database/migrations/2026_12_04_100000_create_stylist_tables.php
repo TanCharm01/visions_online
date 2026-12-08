@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * The read side of the marketplace: stylist pages, their services and add-ons,
- * portfolio, working hours and reviews. Money columns are integers in pesewas.
+ * portfolio, working hours and reviews. Money columns are integers in cents.
  */
 return new class extends Migration
 {

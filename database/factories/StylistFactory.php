@@ -66,7 +66,7 @@ class StylistFactory extends Factory
         });
     }
 
-    /** One active service in the category at the price (pesewas). */
+    /** One active service in the category at the price (cents). */
     public function withService(string $category = 'Braids', int $price = 65000, int $minutes = 360, ?string $name = null): static
     {
         return $this->afterCreating(function (Stylist $stylist) use ($category, $price, $minutes, $name) {

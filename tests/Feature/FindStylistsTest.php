@@ -8,15 +8,15 @@ use Livewire\Livewire;
 beforeEach(function () {
     Carbon::setTestNow('2026-12-02 10:00'); // Wednesday
 
-    // Studio only, Osu, braids from GHS 650, rated 5.0, works every day.
-    $this->naa = Stylist::factory()->withHours([0, 1, 2, 3, 4, 5, 6])->withService('Braids', 65000, 360, 'Knotless Braids')
-        ->create(['business_name' => 'Naa Braids', 'area' => 'Osu', 'rating_avg' => 5.0, 'review_count' => 10]);
-    // House calls only, based in Madina, covers East Legon, twists from GHS 600, works Saturdays only.
-    $this->kukua = Stylist::factory()->houseCallsOnly(6000, 'Madina, East Legon')->withHours([6])->withService('Twists & Locs', 60000, 330, 'Passion Twists')
-        ->create(['business_name' => 'Kukua Twists', 'area' => 'Madina', 'rating_avg' => 4.7, 'review_count' => 40]);
-    // Studio, Tema, cornrows from GHS 260, rated 4.6, works Thursdays.
-    $this->abena = Stylist::factory()->withHours([4])->withService('Cornrows', 26000, 180, 'Feed-in Braids')
-        ->create(['business_name' => 'Abena Hair Bar', 'area' => 'Tema', 'rating_avg' => 4.6, 'review_count' => 5]);
+    // Studio only, Oxon Hill, braids from $250, rated 5.0, works every day.
+    $this->naa = Stylist::factory()->withHours([0, 1, 2, 3, 4, 5, 6])->withService('Braids', 25000, 360, 'Knotless Braids')
+        ->create(['business_name' => 'Naa Braids', 'area' => 'Oxon Hill', 'rating_avg' => 5.0, 'review_count' => 10]);
+    // House calls only, based in Fort Washington, covers National Harbor, twists from $220, works Saturdays only.
+    $this->kukua = Stylist::factory()->houseCallsOnly(3500, 'Fort Washington, National Harbor')->withHours([6])->withService('Twists & Locs', 22000, 330, 'Passion Twists')
+        ->create(['business_name' => 'Kukua Twists', 'area' => 'Fort Washington', 'rating_avg' => 4.7, 'review_count' => 40]);
+    // Studio, Washington DC, cornrows from $140, rated 4.6, works Thursdays.
+    $this->abena = Stylist::factory()->withHours([4])->withService('Cornrows', 14000, 180, 'Feed-in Braids')
+        ->create(['business_name' => 'Abena Hair Bar', 'area' => 'Washington, DC', 'rating_avg' => 4.6, 'review_count' => 5]);
     $this->abena->user->update(['name' => 'Abena Owusu']);
 });
 
@@ -37,14 +37,14 @@ test('filters by service category, where and area', function () {
         ->and(names(Livewire::test(FindStylists::class)->call('setMode', 'studio')))->toEqualCanonicalizing(['Naa Braids', 'Abena Hair Bar']);
 
     // Area matches the studio area, or a house-call stylist's coverage list.
-    expect(names(Livewire::test(FindStylists::class)->set('area', 'East Legon')))->toBe(['Kukua Twists'])
-        ->and(names(Livewire::test(FindStylists::class)->set('area', 'Osu')))->toBe(['Naa Braids']);
+    expect(names(Livewire::test(FindStylists::class)->set('area', 'National Harbor')))->toBe(['Kukua Twists'])
+        ->and(names(Livewire::test(FindStylists::class)->set('area', 'Oxon Hill')))->toBe(['Naa Braids']);
 });
 
 test('filters by maximum starting price; the top of the slider means any price', function () {
-    expect(names(Livewire::test(FindStylists::class)->set('max', 600)))->toEqualCanonicalizing(['Kukua Twists', 'Abena Hair Bar'])
-        ->and(names(Livewire::test(FindStylists::class)->set('max', 300)))->toBe(['Abena Hair Bar'])
-        ->and(names(Livewire::test(FindStylists::class)->set('max', 1000)))->toHaveCount(3);
+    expect(names(Livewire::test(FindStylists::class)->set('max', 225)))->toEqualCanonicalizing(['Kukua Twists', 'Abena Hair Bar'])
+        ->and(names(Livewire::test(FindStylists::class)->set('max', 150)))->toBe(['Abena Hair Bar'])
+        ->and(names(Livewire::test(FindStylists::class)->set('max', 400)))->toHaveCount(3);
 });
 
 test('searches business name, owner name and service names', function () {
@@ -63,7 +63,7 @@ test('sorts by recommended, rating, price and soonest date', function () {
 });
 
 test('filters come from the query string, and bad values are ignored', function () {
-    Livewire::withQueryParams(['category' => 'Cornrows', 'mode' => 'studio', 'area' => 'Tema'])
+    Livewire::withQueryParams(['category' => 'Cornrows', 'mode' => 'studio', 'area' => 'Washington, DC'])
         ->test(FindStylists::class)
         ->assertSet('category', 'Cornrows')
         ->assertSee('Abena Hair Bar')
@@ -75,7 +75,7 @@ test('filters come from the query string, and bad values are ignored', function 
         ->assertSet('mode', '')
         ->assertSet('area', '')
         ->assertSet('sort', 'rec')
-        ->assertSet('max', 300);
+        ->assertSet('max', 100);
 });
 
 test('shows an empty state and clears filters', function () {
@@ -91,7 +91,7 @@ test('cards show next available date and starting price', function () {
     Livewire::test(FindStylists::class)
         ->assertSee('Next available Thu 3 Dec')
         ->assertSee('Next available Sat 5 Dec')
-        ->assertSee('From <b>GHS 260</b>', false);
+        ->assertSee('From <b>$140</b>', false);
 });
 
 test('hidden stylists never appear in search', function () {

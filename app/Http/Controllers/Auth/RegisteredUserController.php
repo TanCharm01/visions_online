@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\Phone;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -33,11 +34,11 @@ class RegisteredUserController extends Controller
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
-            'phone' => ['required', 'string', 'max:32', 'regex:/^\+?[0-9 ()-]{9,20}$/'],
+            'phone' => ['required', 'string', 'max:32', Phone::rule()],
             // The prototype's sign-up form has a single password field (no confirmation).
             'password' => ['required', Rules\Password::defaults()],
         ], [
-            'phone.regex' => 'Please enter a valid phone number, e.g. 024 000 0000.',
+            'phone.regex' => Phone::message(),
         ]);
 
         // New accounts are always customers; stylists are created by admin approval.

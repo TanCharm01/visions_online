@@ -21,10 +21,10 @@ class StylistDirectory
         'soon' => 'Soonest available',
     ];
 
-    /** Top of the "Up to" price slider, in GHS. At this value the price filter is off. */
-    public const PRICE_SLIDER_MAX = 1000;
+    /** Top of the "Up to" price slider, in dollars. At this value the price filter is off. */
+    public const PRICE_SLIDER_MAX = 400;
 
-    public const PRICE_SLIDER_MIN = 300;
+    public const PRICE_SLIDER_MIN = 100;
 
     /** @var array<int, CarbonImmutable|null> */
     private array $next = [];

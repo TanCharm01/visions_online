@@ -26,12 +26,12 @@ test('the seeder creates the six prototype stylists with ratings from real revie
         ->and($naa->review_count)->toBe($naa->reviews()->count())
         ->and($naa->ratingLabel())->toBe('4.9')
         ->and($naa->activeServices()->pluck('name')->all())->toBe(['Knotless Braids', 'Boho Braids', 'Box Braids', 'Passion Twists'])
-        ->and($naa->services()->first()->price)->toBe(65000)
+        ->and($naa->services()->first()->price)->toBe(25000)
         ->and($naa->weeklyHours()->count())->toBe(5)
         ->and($naa->portfolioPhotos()->count())->toBe(8);
 
-    // Prices scale by the prototype multiplier: Yaa (×1.25) silk press 300 → 375 → GHS 380.
-    expect(Service::where('name', 'Silk Press')->whereHas('stylist', fn ($q) => $q->where('slug', 'yaa-updo-atelier'))->value('price'))->toBe(38000);
+    // Prices scale by the stylist's multiplier, rounded to $5: Yaa (×1.25) silk press 95 → 118.75 → $120.
+    expect(Service::where('name', 'Silk Press')->whereHas('stylist', fn ($q) => $q->where('slug', 'yaa-updo-atelier'))->value('price'))->toBe(12000);
 
     // Running it again does not duplicate anything.
     $this->seed(StylistsSeeder::class);
@@ -51,15 +51,15 @@ test('the cached rating follows review rows', function () {
 });
 
 test('home lists top-rated stylists, category counts and real five-star reviews', function () {
-    $top = Stylist::factory()->withHours()->withService('Braids', 65000)->create(['business_name' => 'Top Braids Studio']);
-    $other = Stylist::factory()->withHours()->withService('Cornrows', 30000)->create(['business_name' => 'Second Cornrow Bar']);
+    $top = Stylist::factory()->withHours()->withService('Braids', 25000)->create(['business_name' => 'Top Braids Studio']);
+    $other = Stylist::factory()->withHours()->withService('Cornrows', 14000)->create(['business_name' => 'Second Cornrow Bar']);
     review($top, 5, 'Best knotless I have ever had.');
     review($other, 4, 'Good but slow.');
 
     $this->get('/')
         ->assertOk()
         ->assertSeeInOrder(['Top-rated this month', 'Top Braids Studio', 'Second Cornrow Bar'])
-        ->assertSee('From <b>GHS 650</b>', false)
+        ->assertSee('From <b>$250</b>', false)
         ->assertSee('2 stylists')
         ->assertSee('Best knotless I have ever had.')
         ->assertDontSee('Good but slow.')
@@ -76,11 +76,11 @@ test('hidden stylists and stylists without active services are not listed', func
 });
 
 test('the profile shows active services, portfolio, calendar, reviews and about', function () {
-    $stylist = Stylist::factory()->houseCalls(4000, 'Osu, Labone')->withHours([1, 2], '09:00', '18:00')->create([
+    $stylist = Stylist::factory()->houseCalls(2500, 'Oxon Hill, National Harbor')->withHours([1, 2], '09:00', '18:00')->create([
         'business_name' => 'Naa Test Braids',
         'bio' => 'Ten years of gentle braiding.',
     ]);
-    Service::factory()->for($stylist)->create(['name' => 'Knotless Braids', 'price' => 65000, 'duration_min' => 390]);
+    Service::factory()->for($stylist)->create(['name' => 'Knotless Braids', 'price' => 25000, 'duration_min' => 390]);
     Service::factory()->for($stylist)->hidden()->create(['name' => 'Secret Style']);
     $stylist->portfolioPhotos()->create(['art_key' => 'boho', 'sort' => 0]);
     review($stylist, 5, 'Gentle hands.');
@@ -90,13 +90,13 @@ test('the profile shows active services, portfolio, calendar, reviews and about'
         ->assertSee('Naa Test Braids')
         ->assertSee('Knotless Braids')
         ->assertSee('6 hrs 30 min')
-        ->assertSee('GHS 650')
+        ->assertSee('$250')
         ->assertDontSee('Secret Style')
         ->assertSee('Enlarge portfolio photo 1 of 1')
         ->assertSee('Pick a day, then a start time.')
         ->assertSee('Gentle hands.')
         ->assertSee('Ten years of gentle braiding.')
-        ->assertSee('Osu, Labone. Travel fee GHS 40.')
+        ->assertSee('Oxon Hill, National Harbor. Travel fee $25.')
         ->assertSee('role="tablist"', false);
 });
 

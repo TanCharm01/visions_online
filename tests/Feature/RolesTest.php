@@ -52,13 +52,13 @@ test('customers can update their profile', function () {
     $this->actingAs($user)->patch('/account/profile', [
         'name' => 'Ama Mensah',
         'email' => $user->email,
-        'phone' => '024 123 4567',
-        'saved_address' => 'House 12, Palm Street, Madina',
+        'phone' => '(301) 555-0102',
+        'saved_address' => '4810 Palmer Road, Oxon Hill',
     ])->assertRedirect(route('account', ['tab' => 'profile']))->assertSessionHasNoErrors();
 
     expect($user->refresh())
         ->name->toBe('Ama Mensah')
-        ->saved_address->toBe('House 12, Palm Street, Madina');
+        ->saved_address->toBe('4810 Palmer Road, Oxon Hill');
 });
 
 test('profile email must be unique', function () {
@@ -68,7 +68,7 @@ test('profile email must be unique', function () {
     $this->actingAs($user)->patch('/account/profile', [
         'name' => $user->name,
         'email' => $taken->email,
-        'phone' => '024 123 4567',
+        'phone' => '(301) 555-0102',
     ])->assertSessionHasErrors('email');
 });
 
@@ -78,7 +78,7 @@ test('profile updates cannot change the role', function () {
     $this->actingAs($user)->patch('/account/profile', [
         'name' => $user->name,
         'email' => $user->email,
-        'phone' => '024 123 4567',
+        'phone' => '(301) 555-0102',
         'role' => 'admin',
     ]);
 

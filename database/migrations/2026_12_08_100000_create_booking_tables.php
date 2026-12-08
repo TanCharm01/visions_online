@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * Bookings. Service name, length, add-ons and every amount are copied onto the booking
- * (snapshots), so later price changes never rewrite a booking. Money is in pesewas.
+ * (snapshots), so later price changes never rewrite a booking. Money is in cents.
  *
  * booking_slots is the double-booking guarantee: a booking claims one row per 30-minute
  * block it covers, and UNIQUE(stylist_id, slot_at) stops two bookings holding the same block.
@@ -41,7 +41,7 @@ return new class extends Migration
             $table->string('contact_email');
             $table->string('contact_phone', 30);
 
-            // Money (pesewas)
+            // Money (cents)
             $table->unsignedInteger('subtotal');
             $table->unsignedInteger('travel_fee')->default(0);
             $table->unsignedInteger('booking_fee');

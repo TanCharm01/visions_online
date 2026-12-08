@@ -24,9 +24,9 @@ class BookingsSeeder extends Seeder
     /** [ref, customer, stylist, service, mode, address, days from today, time, status, payment] */
     private const BOOKINGS = [
         ['VBB-21418', 'ama', 'naa', 'Knotless Braids', 'studio', null, 9, '10:00', 'pending', 'deposit_paid'],
-        ['VBB-21402', 'ama', 'kukua', 'Passion Twists', 'house_call', ['House 12, Palm Street', 'Madina'], 14, '10:00', 'confirmed', 'deposit_paid'],
+        ['VBB-21402', 'ama', 'kukua', 'Passion Twists', 'house_call', ['4810 Palmer Road', 'Oxon Hill'], 14, '10:00', 'confirmed', 'deposit_paid'],
         ['VBB-20988', 'ama', 'esi', 'Fulani Braids', 'studio', null, -40, '10:00', 'completed', 'paid_in_full'],
-        ['VBB-21431', 'selina', 'naa', 'Boho Braids', 'house_call', ['14 Labone Crescent', 'Labone'], 3, '09:00', 'pending', 'deposit_paid'],
+        ['VBB-21431', 'selina', 'naa', 'Boho Braids', 'house_call', ['220 Waterfront Street', 'National Harbor'], 3, '09:00', 'pending', 'deposit_paid'],
         ['VBB-21425', 'mavis', 'naa', 'Box Braids', 'studio', null, 5, '11:00', 'confirmed', 'paid_in_full'],
         ['VBB-21390', 'akosua', 'naa', 'Passion Twists', 'studio', null, -6, '10:00', 'completed', 'paid_in_full'],
         ['VBB-21377', 'adwoa', 'naa', 'Knotless Braids', 'studio', null, -12, '09:00', 'completed', 'paid_in_full'],

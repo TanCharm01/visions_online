@@ -47,7 +47,7 @@
                     <h3 style="margin-top:8px">House call address</h3>
                     <div class="fg">
                         <label for="ka">Street address or landmark</label>
-                        <input id="ka" name="address_line" class="in @error('address_line') err @enderror" placeholder="e.g. House 12, Palm Street, near the junction" autocomplete="street-address" value="{{ $field('address_line') }}" required @error('address_line') aria-invalid="true" aria-describedby="address_line-error" @enderror>
+                        <input id="ka" name="address_line" class="in @error('address_line') err @enderror" placeholder="e.g. 4810 Palmer Road, Apt 2" autocomplete="street-address" value="{{ $field('address_line') }}" required @error('address_line') aria-invalid="true" aria-describedby="address_line-error" @enderror>
                         <x-field-error for="address_line" />
                     </div>
                     <div class="row2">

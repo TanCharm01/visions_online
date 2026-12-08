@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Customer;
 
 use App\Models\Stylist;
+use App\Support\Phone;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -28,7 +29,7 @@ class StoreBookingRequest extends FormRequest
         return [
             'contact_name' => ['required', 'string', 'max:100'],
             'contact_email' => ['required', 'email:rfc', 'max:150'],
-            'contact_phone' => ['required', 'string', 'max:30', 'regex:/^\+?[0-9][0-9 ()-]{6,24}$/'],
+            'contact_phone' => ['required', 'string', 'max:30', Phone::rule()],
             'address_line' => [Rule::requiredIf($house), 'nullable', 'string', 'max:200'],
             'address_area' => [Rule::requiredIf($house), 'nullable', Rule::in($areas)],
             'access_notes' => ['nullable', 'string', 'max:200'],
@@ -46,7 +47,7 @@ class StoreBookingRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'contact_phone.regex' => 'Enter a phone number, for example 024 123 4567.',
+            'contact_phone.regex' => Phone::message(),
             'address_line.required' => 'Tell your stylist where to come.',
             'address_area.in' => 'Choose one of the areas this stylist travels to.',
         ];

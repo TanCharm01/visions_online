@@ -2,7 +2,7 @@
 
 namespace App\Booking;
 
-/** Every amount of a quote, in pesewas. */
+/** Every amount of a quote, in cents. */
 final class PriceBreakdown
 {
     public function __construct(

@@ -17,33 +17,33 @@ class DemoAccountsSeeder extends Seeder
 
     /** Stylist owners from the prototype, in its order. */
     public const STYLISTS = [
-        'naa' => ['Naa Adjeley', '024 310 2201'],
-        'esi' => ['Esi Quaye', '055 210 9981'],
-        'kukua' => ['Kukua Danso', '027 339 0185'],
-        'yaa' => ['Yaa Boateng', '024 880 3341'],
-        'abena' => ['Abena Owusu', '050 417 6620'],
-        'efia' => ['Efia Asante', '054 772 8814'],
+        'naa' => ['Naa Adjeley', '(301) 555-0111'],
+        'esi' => ['Esi Quaye', '(301) 555-0112'],
+        'kukua' => ['Kukua Danso', '(240) 555-0113'],
+        'yaa' => ['Yaa Boateng', '(301) 555-0114'],
+        'abena' => ['Abena Owusu', '(202) 555-0115'],
+        'efia' => ['Efia Asante', '(703) 555-0116'],
     ];
 
-    /** Customers who wrote the seeded reviews (names from the prototype's bookings and Accra). */
+    /** Customers who wrote the seeded reviews (names from the prototype's bookings). */
     public const REVIEWERS = [
-        'selina@visions.test' => ['Selina Tetteh', '020 118 7733'],
-        'mavis@visions.test' => ['Mavis Appiah', '055 902 4417'],
-        'akosua@visions.test' => ['Akosua Darko', '024 661 2083'],
-        'adwoa@visions.test' => ['Adwoa Nyarko', '027 504 1196'],
-        'dzifa@visions.test' => ['Dzifa Agbeko', '050 233 7480'],
-        'nanaama@visions.test' => ['Nana Ama Ofori', '054 318 9062'],
-        'efua@visions.test' => ['Efua Bonsu', '020 745 3319'],
+        'selina@visions.test' => ['Selina Tetteh', '(301) 555-0121'],
+        'mavis@visions.test' => ['Mavis Appiah', '(240) 555-0122'],
+        'akosua@visions.test' => ['Akosua Darko', '(301) 555-0123'],
+        'adwoa@visions.test' => ['Adwoa Nyarko', '(202) 555-0124'],
+        'dzifa@visions.test' => ['Dzifa Agbeko', '(301) 555-0125'],
+        'nanaama@visions.test' => ['Nana Ama Ofori', '(240) 555-0126'],
+        'efua@visions.test' => ['Efua Bonsu', '(703) 555-0127'],
     ];
 
     public function run(): void
     {
         $password = Hash::make(self::PASSWORD);
 
-        $this->account('admin@visions.test', 'Visions Admin', '024 000 0001', Role::Admin, $password);
+        $this->account('admin@visions.test', 'Visions Admin', '(301) 555-0101', Role::Admin, $password);
 
         // Prototype's demo customer.
-        $this->account('ama@visions.test', 'Ama Mensah', '024 123 4567', Role::Customer, $password);
+        $this->account('ama@visions.test', 'Ama Mensah', '(301) 555-0102', Role::Customer, $password);
 
         foreach (self::REVIEWERS as $email => [$name, $phone]) {
             $this->account($email, $name, $phone, Role::Customer, $password);

@@ -17,9 +17,9 @@
 
     <div class="topbar">
         @if ($simulated)
-            <b>Demo mode</b> · Payments are simulated. Prices are in Ghana cedis (GHS).
+            <b>Demo mode</b> · Payments are simulated. Prices are in US dollars.
         @else
-            Book braiders and hair stylists online · Prices in Ghana cedis (GHS)
+            Book braiders and hair stylists online · Prices in US dollars
         @endif
     </div>
 
