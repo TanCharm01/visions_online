@@ -97,9 +97,11 @@ return [
 
     'uploads' => [
         // Swap to 's3' (and fill AWS_* in .env) to move portfolio photos to S3.
-        'disk' => env('VISIONS_UPLOAD_DISK', 'public'),
+        'disk' => env('VISIONS_UPLOAD_DISK', 'uploads'),
         'max_kb' => 5120,
         'mimes' => ['jpg', 'jpeg', 'png', 'webp'],
+        // Most photos a stylist can keep in her portfolio.
+        'max_portfolio' => 24,
     ],
 
 ];

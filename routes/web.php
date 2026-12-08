@@ -54,6 +54,18 @@ Route::middleware(['auth', 'role:stylist'])->prefix('studio')->name('studio.')->
     Route::post('/bookings/{booking}/complete', [Studio\BookingController::class, 'complete'])->name('bookings.complete');
     Route::post('/bookings/{booking}/cancel', [Studio\BookingController::class, 'cancel'])->name('bookings.cancel');
     Route::get('/earnings', Studio\EarningsController::class)->name('earnings');
+    Route::get('/services', [Studio\ServiceController::class, 'index'])->name('services.index');
+    Route::get('/services/new', [Studio\ServiceController::class, 'create'])->name('services.create');
+    Route::post('/services', [Studio\ServiceController::class, 'store'])->name('services.store');
+    Route::get('/services/{service}/edit', [Studio\ServiceController::class, 'edit'])->name('services.edit');
+    Route::put('/services/{service}', [Studio\ServiceController::class, 'update'])->name('services.update');
+    Route::post('/services/{service}/toggle', [Studio\ServiceController::class, 'toggle'])->name('services.toggle');
+    Route::delete('/services/{service}', [Studio\ServiceController::class, 'destroy'])->name('services.destroy');
+    Route::get('/portfolio', [Studio\PortfolioController::class, 'index'])->name('portfolio');
+    Route::post('/portfolio', [Studio\PortfolioController::class, 'store'])->name('portfolio.store');
+    Route::delete('/portfolio/{photo}', [Studio\PortfolioController::class, 'destroy'])->name('portfolio.destroy');
+    Route::get('/profile', [Studio\ProfileController::class, 'edit'])->name('profile');
+    Route::put('/profile', [Studio\ProfileController::class, 'update'])->name('profile.update');
     Route::view('/availability', 'studio.availability')->name('availability');
 });
 

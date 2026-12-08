@@ -12,8 +12,11 @@
         : [
             ['overview', 'Overview', 'grid', route('studio.overview')],
             ['bookings', 'Bookings', 'cal', route('studio.bookings.index')],
+            ['services', 'Services', 'tag', route('studio.services.index')],
+            ['portfolio', 'Portfolio', 'img', route('studio.portfolio')],
             ['availability', 'Availability', 'clock', route('studio.availability')],
             ['earnings', 'Earnings', 'wallet', route('studio.earnings')],
+            ['profile', 'My profile', 'user', route('studio.profile')],
         ];
     $requestCount = match (true) {
         $area === 'studio' && (bool) $user->stylist => \App\Models\Booking::where('stylist_id', $user->stylist->id)->requests()->count(),
