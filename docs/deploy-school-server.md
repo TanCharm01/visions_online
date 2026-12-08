@@ -9,7 +9,7 @@ not be available. Adjust the paths to match your account.
 Run these on the server (SSH), or ask the admin:
 
 ```sh
-php -v                    # must be 8.3 or newer (Laravel 13)
+php -v                    # must be 8.3 or newer (the school server has 8.3.6)
 php -m | grep -i -E "pdo_mysql|mbstring|openssl|tokenizer|xml|ctype|fileinfo|bcmath|curl"
 composer -V               # optional: without it, upload vendor/ from your PC
 ```
