@@ -21,9 +21,17 @@
         </div>
         <div class="fg">
             <label for="rp">Password</label>
-            <input id="rp" name="password" type="password" class="in @error('password') err @enderror" autocomplete="new-password" required aria-describedby="rp-hint @error('password') password-error @enderror" @error('password') aria-invalid="true" @enderror>
+            <x-password-field>
+                <input id="rp" name="password" type="password" x-bind:type="show ? 'text' : 'password'" class="in @error('password') err @enderror" autocomplete="new-password" required aria-describedby="rp-hint @error('password') password-error @enderror" @error('password') aria-invalid="true" @enderror>
+            </x-password-field>
             <span id="rp-hint" class="muted" style="font-size:13px">At least 8 characters.</span>
             <x-field-error for="password" />
+        </div>
+        <div class="fg">
+            <label for="rp2">Confirm password</label>
+            <x-password-field>
+                <input id="rp2" name="password_confirmation" type="password" x-bind:type="show ? 'text' : 'password'" class="in" autocomplete="new-password" required>
+            </x-password-field>
         </div>
         <button class="btn" type="submit">Create account</button>
     </form>

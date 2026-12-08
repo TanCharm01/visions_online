@@ -8,7 +8,6 @@ use App\Support\Phone;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
@@ -35,10 +34,10 @@ class RegisteredUserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'phone' => ['required', 'string', 'max:32', Phone::rule()],
-            // The prototype's sign-up form has a single password field (no confirmation).
-            'password' => ['required', Rules\Password::defaults()],
+            'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ], [
             'phone.regex' => Phone::message(),
+            'password.confirmed' => 'The two passwords do not match.',
         ]);
 
         // New accounts are always customers; stylists are created by admin approval.
@@ -51,8 +50,9 @@ class RegisteredUserController extends Controller
 
         event(new Registered($user));
 
-        Auth::login($user);
-
-        return redirect()->intended($user->homeUrl())->with('status', 'Account created. Welcome to Visions!');
+        // The login page is the only way in: signing up does not log the person in.
+        return redirect()->route('login')
+            ->with('registered', 'Your account is ready. Log in with your email and password to continue.')
+            ->withInput(['email' => $user->email]);
     }
 }

@@ -1,5 +1,8 @@
 <x-layouts.auth title="Log in" eyebrow="Welcome back" art="boho">
     <p class="muted">Manage your bookings and rebook your favourite stylists.</p>
+    @if (session('registered'))
+        <div class="note" role="status"><x-icon name="check" /><span>{{ session('registered') }}</span></div>
+    @endif
     <form method="POST" action="{{ route('login') }}" style="display:grid;gap:20px" novalidate>
         @csrf
         <div class="fg">
@@ -9,7 +12,9 @@
         </div>
         <div class="fg">
             <label for="lp">Password</label>
-            <input id="lp" name="password" type="password" class="in @error('password') err @enderror" autocomplete="current-password" required @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
+            <x-password-field>
+                <input id="lp" name="password" type="password" x-bind:type="show ? 'text' : 'password'" class="in @error('password') err @enderror" autocomplete="current-password" required @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
+            </x-password-field>
             <x-field-error for="password" />
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">

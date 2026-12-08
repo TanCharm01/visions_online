@@ -4,7 +4,9 @@
         @csrf
         <div class="fg">
             <label for="cp">Password</label>
-            <input id="cp" name="password" type="password" class="in @error('password') err @enderror" autocomplete="current-password" required autofocus @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
+            <x-password-field>
+                <input id="cp" name="password" type="password" x-bind:type="show ? 'text' : 'password'" class="in @error('password') err @enderror" autocomplete="current-password" required autofocus @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
+            </x-password-field>
             <x-field-error for="password" />
         </div>
         <button class="btn" type="submit">Confirm</button>

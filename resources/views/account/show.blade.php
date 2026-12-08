@@ -76,18 +76,24 @@
                             @method('PUT')
                             <div class="fg">
                                 <label for="cpw">Current password</label>
-                                <input id="cpw" name="current_password" type="password" class="in @error('current_password', 'updatePassword') err @enderror" autocomplete="current-password">
+                                <x-password-field>
+                                    <input id="cpw" name="current_password" type="password" x-bind:type="show ? 'text' : 'password'" class="in @error('current_password', 'updatePassword') err @enderror" autocomplete="current-password">
+                                </x-password-field>
                                 @error('current_password', 'updatePassword')<span class="errt" role="alert">{{ $message }}</span>@enderror
                             </div>
                             <div class="row2">
                                 <div class="fg">
                                     <label for="npw">New password</label>
-                                    <input id="npw" name="password" type="password" class="in @error('password', 'updatePassword') err @enderror" autocomplete="new-password">
+                                    <x-password-field>
+                                        <input id="npw" name="password" type="password" x-bind:type="show ? 'text' : 'password'" class="in @error('password', 'updatePassword') err @enderror" autocomplete="new-password">
+                                    </x-password-field>
                                     @error('password', 'updatePassword')<span class="errt" role="alert">{{ $message }}</span>@enderror
                                 </div>
                                 <div class="fg">
                                     <label for="npw2">Confirm new password</label>
-                                    <input id="npw2" name="password_confirmation" type="password" class="in" autocomplete="new-password">
+                                    <x-password-field>
+                                        <input id="npw2" name="password_confirmation" type="password" x-bind:type="show ? 'text' : 'password'" class="in" autocomplete="new-password">
+                                    </x-password-field>
                                 </div>
                             </div>
                             <div><button class="btn ghost" type="submit">Update password</button></div>

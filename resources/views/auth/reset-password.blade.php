@@ -10,12 +10,16 @@
         <div class="row2">
             <div class="fg">
                 <label for="sp">New password</label>
-                <input id="sp" name="password" type="password" class="in @error('password') err @enderror" autocomplete="new-password" required @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
+                <x-password-field>
+                    <input id="sp" name="password" type="password" x-bind:type="show ? 'text' : 'password'" class="in @error('password') err @enderror" autocomplete="new-password" required @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
+                </x-password-field>
                 <x-field-error for="password" />
             </div>
             <div class="fg">
                 <label for="sp2">Confirm password</label>
-                <input id="sp2" name="password_confirmation" type="password" class="in" autocomplete="new-password" required>
+                <x-password-field>
+                    <input id="sp2" name="password_confirmation" type="password" x-bind:type="show ? 'text' : 'password'" class="in" autocomplete="new-password" required>
+                </x-password-field>
             </div>
         </div>
         <button class="btn" type="submit">Reset password</button>
