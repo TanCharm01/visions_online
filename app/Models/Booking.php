@@ -71,6 +71,11 @@ class Booking extends Model
         return $this->hasMany(BookingAddon::class)->orderBy('id');
     }
 
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class)->latest('id');
+    }
+
     public function slots(): HasMany
     {
         return $this->hasMany(BookingSlot::class);

@@ -61,15 +61,14 @@ class BookingController extends Controller
             return $this->backToProfile($stylist, $e->getMessage());
         }
 
-        return redirect()->route('bookings.show', $booking)
-            ->with('status', 'Booking request saved. Reference '.$booking->reference.'.');
+        return redirect()->route('payments.create', $booking);
     }
 
     /** The booking ticket (prototype confirmation page). */
     public function show(Booking $booking): View
     {
         Gate::authorize('view', $booking);
-        $booking->load(['stylist', 'addons']);
+        $booking->load(['stylist', 'addons', 'payments']);
 
         return view('bookings.show', ['booking' => $booking]);
     }

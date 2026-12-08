@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\Customer\AccountController;
 use App\Http\Controllers\Customer\BookingController;
+use App\Http\Controllers\Customer\PaymentController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\StripeWebhookController;
 use App\Http\Controllers\StylistController;
 use Illuminate\Support\Facades\Route;
 
@@ -30,6 +32,10 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::post('/book/{stylist:slug}', [BookingController::class, 'store'])->middleware('throttle:10,1')->name('bookings.store');
     Route::get('/bookings/{booking}', [BookingController::class, 'show'])->name('bookings.show');
     Route::post('/bookings/{booking}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
+
+    Route::get('/bookings/{booking}/pay', [PaymentController::class, 'create'])->name('payments.create');
+    Route::post('/bookings/{booking}/pay', [PaymentController::class, 'store'])->middleware('throttle:10,1')->name('payments.store');
+    Route::get('/payments/stripe/return', [PaymentController::class, 'stripeReturn'])->name('payments.stripe.return');
 });
 
 /*
@@ -50,5 +56,12 @@ Route::middleware(['auth', 'role:stylist'])->prefix('studio')->name('studio.')->
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::view('/', 'admin.overview')->name('overview');
 });
+
+/*
+|--------------------------------------------------------------------------
+| Payment provider callbacks (signature-checked, no CSRF token)
+|--------------------------------------------------------------------------
+*/
+Route::post('/webhooks/stripe', StripeWebhookController::class)->name('webhooks.stripe');
 
 require __DIR__.'/auth.php';

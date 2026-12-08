@@ -13,6 +13,9 @@
         @if ($upcoming)<span class="muted" style="font-size:13px">{{ $booking->reference }}</span>@endif
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
+        @can('pay', $booking)
+            <a class="btn sm" href="{{ route('payments.create', $booking) }}">Pay now</a>
+        @endcan
         <a class="btn ghost sm" href="{{ route('bookings.show', $booking) }}">View booking</a>
         @if ($upcoming)
             @can('cancel', $booking)

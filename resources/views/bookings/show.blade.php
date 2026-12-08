@@ -18,9 +18,10 @@
             </p>
 
             <div class="ticket">
+                @php($lastPayment = $booking->payments->firstWhere('status', 'success'))
                 <div class="ticket-h">
                     <div><small style="opacity:.7">Booking reference</small><br><b>{{ $booking->reference }}</b></div>
-                    <div style="text-align:right"><small style="opacity:.7">{{ $booking->payment_status->label() }}</small><br><b>{{ money($awaiting ? $booking->amount_due_now : $booking->amount_paid) }}</b></div>
+                    <div style="text-align:right"><small style="opacity:.7">{{ $lastPayment ? $booking->payment_status->label().' · '.$lastPayment->methodLabel() : $booking->payment_status->label() }}</small><br><b>{{ money($awaiting ? $booking->amount_due_now : $booking->amount_paid) }}</b></div>
                 </div>
                 <div class="ticket-b">
                     <div class="who">
@@ -50,7 +51,10 @@
             </div>
 
             <div class="cta" style="justify-content:center">
-                <a class="btn" href="{{ route('account') }}">View my bookings</a>
+                @can('pay', $booking)
+                    <a class="btn" href="{{ route('payments.create', $booking) }}">Pay {{ money($booking->amount_due_now) }}</a>
+                @endcan
+                <a class="btn {{ $awaiting ? 'ghost' : '' }}" href="{{ route('account') }}">View my bookings</a>
                 <a class="btn ghost" href="{{ route('stylists.index') }}">Find another stylist</a>
             </div>
         </div>

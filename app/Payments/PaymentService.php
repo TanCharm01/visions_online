@@ -1,0 +1,167 @@
+<?php
+
+namespace App\Payments;
+
+use App\Booking\BookingService;
+use App\Booking\SlotUnavailable;
+use App\Enums\BookingStatus;
+use App\Enums\PaymentStatus;
+use App\Models\Booking;
+use App\Models\Payment;
+use App\Notifications\BookingRequested;
+use App\Notifications\PaymentReceived;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
+
+/**
+ * The payment step of a booking: choose deposit or full, start the payment with the
+ * configured gateway, and mark the booking paid exactly once, however many times the
+ * return page and the webhook report the same payment.
+ */
+class PaymentService
+{
+    public function __construct(
+        private PaymentGateway $gateway,
+        private BookingService $bookings,
+    ) {}
+
+    public function gateway(): PaymentGateway
+    {
+        return $this->gateway;
+    }
+
+    /**
+     * @param  'deposit'|'full'  $option
+     * @param  array<string, mixed>  $details  checked payment form input
+     *
+     * @throws SlotUnavailable when the hold has run out and the time was released
+     * @throws PaymentFailed
+     */
+    public function begin(Booking $booking, string $option, string $method, array $details = []): PaymentStart
+    {
+        $this->bookings->releaseExpiredHolds($booking->stylist);
+        $booking->refresh();
+        if (! $booking->isAwaitingPayment()) {
+            throw new SlotUnavailable('Your hold on this time has ended. Please pick a time again.');
+        }
+
+        $due = $option === 'full' ? $booking->total : $this->deposit($booking);
+
+        $payment = DB::transaction(function () use ($booking, $option, $method, $due) {
+            $booking->forceFill(['payment_option' => $option, 'amount_due_now' => $due])->save();
+
+            $payment = new Payment;
+            $payment->forceFill([
+                'booking_id' => $booking->id,
+                'gateway' => $this->gateway->name(),
+                'method' => $method,
+                'reference' => 'PAY-'.Str::upper(Str::random(12)),
+                'amount' => $due,
+                'currency' => config('visions.currency.code'),
+                'status' => Payment::PENDING,
+            ])->save();
+
+            return $payment;
+        });
+
+        try {
+            $start = $this->gateway->start($booking, $payment, $details);
+        } catch (PaymentFailed $e) {
+            $payment->forceFill(['status' => Payment::FAILED, 'gateway_payload' => ['error' => $e->getMessage()]])->save();
+            throw $e;
+        }
+
+        $payment->forceFill([
+            'reference' => $start->reference ?? $payment->reference,
+            'gateway_payload' => $start->payload,
+        ])->save();
+
+        // Keep the time held while the customer is on the provider's page.
+        if ($start->holdMinutes) {
+            $booking->forceFill(['expires_at' => Date::now()->addMinutes($start->holdMinutes)])->save();
+        }
+
+        if ($start->paid) {
+            $this->markPaid($payment);
+        }
+
+        return $start;
+    }
+
+    /** Record a successful payment. Safe to call more than once for the same payment. */
+    public function markPaid(Payment $payment, array $payload = []): Booking
+    {
+        $notify = false;
+
+        $booking = DB::transaction(function () use ($payment, $payload, &$notify) {
+            $payment = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
+            $booking = Booking::whereKey($payment->booking_id)->lockForUpdate()->firstOrFail();
+
+            if ($payment->isSuccessful()) {
+                return $booking; // already recorded (return page and webhook both report it)
+            }
+
+            $payment->forceFill([
+                'status' => Payment::SUCCESS,
+                'paid_at' => Date::now(),
+                'gateway_payload' => array_merge($payment->gateway_payload ?? [], $payload),
+            ])->save();
+
+            $paid = $booking->amount_paid + $payment->amount;
+            $booking->forceFill([
+                'amount_paid' => $paid,
+                'payment_status' => $paid >= $booking->total ? PaymentStatus::PaidInFull : PaymentStatus::DepositPaid,
+                'expires_at' => null,
+            ]);
+
+            // Paid after the hold ran out: take the time back if it is still free.
+            if ($booking->status === BookingStatus::Cancelled && $booking->slots()->doesntExist()) {
+                $this->reclaim($booking);
+            }
+
+            $booking->save();
+            $notify = $booking->status === BookingStatus::Pending;
+
+            return $booking;
+        });
+
+        if ($notify) {
+            $booking->load('stylist.user');
+            $booking->stylist->user?->notify(new BookingRequested($booking));
+            Notification::route('mail', $booking->contact_email)->notify(new PaymentReceived($booking, $payment->fresh()));
+        }
+
+        return $booking;
+    }
+
+    public function markFailed(Payment $payment, array $payload = []): void
+    {
+        if ($payment->status === Payment::PENDING) {
+            $payment->forceFill([
+                'status' => Payment::FAILED,
+                'gateway_payload' => array_merge($payment->gateway_payload ?? [], $payload),
+            ])->save();
+        }
+    }
+
+    public function deposit(Booking $booking): int
+    {
+        return (int) round($booking->total * (int) config('visions.pricing.deposit_percent') / 100);
+    }
+
+    private function reclaim(Booking $booking): void
+    {
+        try {
+            DB::transaction(function () use ($booking) {
+                $this->bookings->claimSlots($booking);
+            });
+            $booking->forceFill(['status' => BookingStatus::Pending, 'cancel_reason' => null, 'cancelled_at' => null]);
+        } catch (UniqueConstraintViolationException) {
+            // Someone else booked the time meanwhile. The money is recorded; the admin refunds it.
+            $booking->forceFill(['cancel_reason' => 'Paid after the hold ended and the time was taken. Refund due.']);
+        }
+    }
+}

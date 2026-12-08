@@ -56,7 +56,8 @@ return [
         'horizon_days' => 90,
         // Earliest bookable day, counted from today (1 = from tomorrow, as in the prototype).
         'min_days_ahead' => 1,
-        // An unpaid booking releases its time after this many minutes.
+        // An unpaid booking releases its time after this many minutes. Going to Stripe's
+        // payment page extends the hold to cover that page's 30-minute minimum life.
         'payment_hold_minutes' => 15,
         'reference_prefix' => 'VBB-',
     ],
@@ -64,6 +65,10 @@ return [
     'payments' => [
         // 'simulated' for demos; 'stripe' with Stripe test or live keys.
         'gateway' => env('PAYMENT_GATEWAY', 'simulated'),
+        // Ways to pay offered on the payment step. Cash App Pay is the US phone wallet
+        // ("mobile money"); with Stripe, Apple Pay and Google Pay also appear under Card
+        // when they are switched on in the Stripe Dashboard.
+        'methods' => ['card', 'cashapp'],
     ],
 
     'catalogue' => [
