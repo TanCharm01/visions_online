@@ -8,7 +8,8 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
 /**
- * Demo logins for each role (see README). Password for all: "password".
+ * Demo logins for each role (see README). Locally the password for all is
+ * "password". In production DEMO_PASSWORD and ADMIN_PASSWORD must be set.
  * Stylist pages are seeded by StylistsSeeder; bookings arrive in a later slice.
  */
 class DemoAccountsSeeder extends Seeder
@@ -38,9 +39,10 @@ class DemoAccountsSeeder extends Seeder
 
     public function run(): void
     {
-        $password = Hash::make(self::PASSWORD);
+        $password = Hash::make($this->password('password'));
+        $adminPassword = Hash::make($this->password('admin_password'));
 
-        $this->account('admin@visions.test', 'Visions Admin', '(301) 555-0101', Role::Admin, $password);
+        $this->account('admin@visions.test', 'Visions Admin', '(301) 555-0101', Role::Admin, $adminPassword);
 
         // Prototype's demo customer.
         $this->account('ama@visions.test', 'Ama Mensah', '(301) 555-0102', Role::Customer, $password);
@@ -52,6 +54,22 @@ class DemoAccountsSeeder extends Seeder
         foreach (self::STYLISTS as $handle => [$name, $phone]) {
             $this->account("{$handle}@visions.test", $name, $phone, Role::Stylist, $password);
         }
+    }
+
+    /** The configured password, or the local default outside production. */
+    private function password(string $key): string
+    {
+        $password = config("visions.demo.{$key}");
+
+        if (filled($password)) {
+            return $password;
+        }
+
+        if (app()->isProduction()) {
+            throw new \RuntimeException('Set DEMO_PASSWORD and ADMIN_PASSWORD in .env before seeding a live site.');
+        }
+
+        return self::PASSWORD;
     }
 
     private function account(string $email, string $name, string $phone, Role $role, string $hash): User

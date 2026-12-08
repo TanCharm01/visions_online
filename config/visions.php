@@ -14,6 +14,16 @@
 
 return [
 
+    /*
+    | Passwords for the seeded demo accounts. Locally they default to
+    | "password". On a live server set both in .env: the seeder refuses
+    | to run in production without them.
+    */
+    'demo' => [
+        'password' => env('DEMO_PASSWORD'),
+        'admin_password' => env('ADMIN_PASSWORD'),
+    ],
+
     'brand' => [
         'name' => 'Visions Braid Bar',
         'tagline' => 'A marketplace connecting hair stylists with clients, at the studio or at your door.',
