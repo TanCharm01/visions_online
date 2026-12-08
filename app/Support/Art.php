@@ -28,11 +28,24 @@ final class Art
         'bridal' => ['art' => 'bun', 'hair' => '#241712', 'skin' => '#95623F', 'top' => '#C4533E', 'sw' => 10, 'bg' => ['#F7E8DC', '#E5BBA2']],
     ];
 
+    /**
+     * Real photo per style key, in public/images/styles. When a key has a photo,
+     * <x-art> shows it instead of the illustrated figure.
+     */
+    public const PHOTOS = [
+        'knotless' => 'braids', 'boho' => 'braids', 'box' => 'braids',
+        'fulani' => 'cornrows', 'stitch' => 'cornrows', 'feedin' => 'cornrows',
+        'passion' => 'braids', 'faux' => 'braids',
+        'locs' => 'locs',
+        'silk' => 'natural', 'wash' => 'natural',
+        'goddess' => 'updo', 'bridal' => 'updo',
+    ];
+
     /** Representative style per service category (prototype CAT_REP). */
     public const CATEGORY_STYLE = [
         'Braids' => 'knotless',
         'Cornrows' => 'fulani',
-        'Twists & Locs' => 'passion',
+        'Twists & Locs' => 'locs',
         'Natural Hair' => 'silk',
         'Updos & Styled' => 'goddess',
     ];
@@ -50,6 +63,14 @@ final class Art
     public static function forCategory(string $category): string
     {
         return self::CATEGORY_STYLE[$category] ?? 'knotless';
+    }
+
+    /** Public URL of the real photo for a style key, or null if it has none. */
+    public static function photo(string $key): ?string
+    {
+        $name = self::PHOTOS[$key] ?? null;
+
+        return $name ? asset("images/styles/{$name}.jpg") : null;
     }
 
     /** SVG symbol href, e.g. "#sym-long". */
