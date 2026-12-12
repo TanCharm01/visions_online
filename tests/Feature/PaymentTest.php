@@ -198,7 +198,7 @@ test('Stripe: the customer is sent to Stripe Checkout for exactly the amount due
         return $request->url() === 'https://api.stripe.com/v1/checkout/sessions'
             && $request->hasHeader('Authorization', 'Basic '.base64_encode('sk_test_fake:'))
             && $request['mode'] === 'payment'
-            && $request['payment_method_types'] === ['cashapp']
+            && $request['allowed_payment_method_types'] === ['cashapp']
             && $request['line_items'][0]['price_data']['unit_amount'] === 21000
             && $request['line_items'][0]['price_data']['currency'] === 'usd'
             && $request['metadata']['payment'] === (string) $payment->id

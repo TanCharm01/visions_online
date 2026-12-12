@@ -34,7 +34,7 @@ class StripeGateway implements PaymentGateway
     {
         $session = $this->call(fn () => $this->http()->asForm()->post('/checkout/sessions', [
             'mode' => 'payment',
-            'payment_method_types' => [$payment->method === 'cashapp' ? 'cashapp' : 'card'],
+            'allowed_payment_method_types' => [$payment->method === 'cashapp' ? 'cashapp' : 'card'],
             'line_items' => [[
                 'quantity' => 1,
                 'price_data' => [
