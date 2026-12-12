@@ -1,4 +1,6 @@
 # Weekly pull requests for outdated or vulnerable dependencies.
+# Major versions (like Tailwind 3 -> 4) change how things work and need real work to
+# adopt, so they are never proposed; small fixes and security patches still are.
 version: 2
 updates:
   - package-ecosystem: composer
@@ -6,11 +8,17 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:
