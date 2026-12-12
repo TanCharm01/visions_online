@@ -23,11 +23,13 @@
                 <li>After you pay, the stylist accepts or declines your request. You are emailed either way.</li>
             </ul>
 
-            <h3>Cancelling and refunds</h3>
+            <h3 id="cancelling">Cancellation policy and refunds</h3>
             <ul>
-                <li>You can cancel a booking from your account at any time before it starts. Everything you paid through Visions is refunded.</li>
-                <li>If the stylist declines or cancels, everything you paid is refunded.</li>
-                <li>Refunds go back to the card or Cash App account you paid with.</li>
+                <li>You can cancel from your account, or from the booking's own page, at any time before the appointment starts. There is no cancellation fee: everything you paid through Visions is refunded.</li>
+                <li>If the stylist declines your request or cancels, everything you paid is refunded.</li>
+                <li>Once an appointment has started it can't be cancelled online; contact us instead.</li>
+                <li>You and the stylist are both emailed when a booking is cancelled.</li>
+                <li>Refunds are issued by the Visions team to the card or Cash App account you paid with. Your booking page shows the amount due back, then "refunded" once it is sent.</li>
             </ul>
 
             <h3>Reviews</h3>

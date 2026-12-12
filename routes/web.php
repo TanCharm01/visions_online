@@ -53,6 +53,7 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
 */
 Route::middleware(['auth', 'role:stylist', 'audit'])->prefix('studio')->name('studio.')->group(function () {
     Route::get('/', Studio\OverviewController::class)->name('overview');
+    Route::view('/security', 'security', ['area' => 'studio'])->name('security');
     Route::get('/bookings', [Studio\BookingController::class, 'index'])->name('bookings.index');
     Route::get('/bookings/{booking}', [Studio\BookingController::class, 'show'])->name('bookings.show');
     Route::post('/bookings/{booking}/accept', [Studio\BookingController::class, 'accept'])->name('bookings.accept');
@@ -82,6 +83,7 @@ Route::middleware(['auth', 'role:stylist', 'audit'])->prefix('studio')->name('st
 */
 Route::middleware(['auth', 'role:admin', 'admin.idle', 'audit'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', Admin\OverviewController::class)->name('overview');
+    Route::view('/security', 'security', ['area' => 'admin'])->name('security');
     Route::get('/applications', [Admin\ApplicationController::class, 'index'])->name('applications.index');
     Route::post('/applications/{application}/approve', [Admin\ApplicationController::class, 'approve'])->name('applications.approve');
     Route::post('/applications/{application}/reject', [Admin\ApplicationController::class, 'reject'])->name('applications.reject');

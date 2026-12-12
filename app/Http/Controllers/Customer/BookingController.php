@@ -6,7 +6,10 @@ use App\Booking\BookingService;
 use App\Booking\PriceCalculator;
 use App\Booking\Quote;
 use App\Booking\SlotUnavailable;
+use App\Enums\PaymentStatus;
 use App\Http\Controllers\Controller;
+use App\Notifications\ClientCancelled;
+use Illuminate\Support\Facades\Notification;
 use App\Http\Requests\Customer\StoreBookingRequest;
 use App\Models\Booking;
 use App\Models\Stylist;
@@ -86,7 +89,14 @@ class BookingController extends Controller
     {
         Gate::authorize('cancel', $booking);
 
+        $wasPaid = $booking->payment_status !== PaymentStatus::Unpaid; // the stylist only ever saw paid bookings
         $bookings->cancel($booking, 'Cancelled by the customer.');
+        $booking->refresh();
+
+        Notification::route('mail', $booking->contact_email)->notify(new ClientCancelled($booking, toStylist: false));
+        if ($wasPaid) {
+            $booking->stylist->user?->notify(new ClientCancelled($booking, toStylist: true));
+        }
 
         return redirect()->route('account', ['tab' => 'upcoming'])
             ->with('status', 'Appointment '.$booking->reference.' cancelled. The time is free again.');

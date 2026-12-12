@@ -39,7 +39,7 @@ function privacyBooking(User $customer, BookingStatus $status, Carbon $startsAt)
 
 test('the privacy and terms pages are public and linked from every page', function () {
     $this->get('/privacy')->assertOk()->assertSee('Privacy notice')->assertSee('There are no analytics');
-    $this->get('/terms')->assertOk()->assertSee('Cancelling and refunds')->assertSee(config('visions.pricing.deposit_percent').'% deposit');
+    $this->get('/terms')->assertOk()->assertSee('Cancellation policy and refunds')->assertSee(config('visions.pricing.deposit_percent').'% deposit');
     $this->get('/')->assertSee(route('privacy'), false)->assertSee(route('terms'), false);
 });
 

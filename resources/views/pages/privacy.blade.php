@@ -30,7 +30,7 @@
             <p>Card and Cash App Pay payments are handled by Stripe on Stripe's own payment page. Your card details go to Stripe, not to us; we only receive whether the payment succeeded and the amount.</p>
 
             <h3>Cookies</h3>
-            <p>We use only the two cookies the site needs to work: one keeps you signed in, and one protects forms against forged requests. There are no analytics, advertising or tracking cookies.</p>
+            <p>We use only the cookies the site needs to work: one keeps your visit signed in, one protects forms against forged requests, and, only if you tick "Remember me" when logging in, one keeps you signed in on that device. There are no analytics, advertising or tracking cookies.</p>
 
             <h3>Who it is shared with</h3>
             <p>Only the stylist you book (as above) and Stripe (for payments). We do not sell your information.</p>
@@ -40,8 +40,8 @@
 
             <h3>Your choices</h3>
             <ul>
-                <li>See and correct your details on your <a class="link" href="{{ route('account', ['tab' => 'profile']) }}">account page</a>.</li>
-                <li>Delete your account from the same page. Your personal details are removed; booking amounts and dates stay in the records without your name.</li>
+                <li>See and correct your details at any time: clients on the Profile tab of their account, stylists under My profile and Password &amp; security in their dashboard.</li>
+                <li>Clients can delete their account from the Profile tab. Your personal details are removed; booking amounts and dates stay in the records without your name.</li>
                 <li>Sign out of every other device at any time.</li>
                 <li>Questions or requests: <a class="link" href="mailto:{{ $brand['contact_email'] }}">{{ $brand['contact_email'] }}</a>.</li>
             </ul>

@@ -90,7 +90,7 @@
                     </div>
                 @endif
 
-                <div class="note"><x-icon name="info" /><span>Your payment is held by the platform and released to {{ $booking->stylist->business_name }} after your appointment. Cancellation and refund terms are set by the platform owner.</span></div>
+                <div class="note"><x-icon name="info" /><span>Your payment is held by the platform and released to {{ $booking->stylist->business_name }} after your appointment. Free cancellation until your appointment starts, with a full refund (<a class="link" href="{{ route('terms') }}#cancelling">cancellation policy</a>).</span></div>
 
                 <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
                     <a class="btn ghost" href="{{ route('account') }}">Pay later</a>

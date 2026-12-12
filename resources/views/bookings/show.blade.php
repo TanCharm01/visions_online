@@ -28,7 +28,8 @@
                     We hope you love your new look.
                 @elseif ($ended)
                     {{ $booking->cancel_reason }}
-                    @if ($booking->refundDue() > 0) Your payment of {{ money($booking->refundDue()) }} will be refunded. @endif
+                    @if ($booking->refundDue() > 0) Your payment of {{ money($booking->refundDue()) }} will be refunded to the card or Cash App account you paid with.
+                    @elseif ($booking->payment_status === \App\Enums\PaymentStatus::Refunded) Your payment was refunded. @endif
                 @else
                     {{ $booking->stylist->business_name }} will confirm your booking shortly. A confirmation is sent to {{ $booking->contact_email }}.
                 @endif
@@ -80,6 +81,15 @@
                 <a class="btn {{ $awaiting ? 'ghost' : '' }}" href="{{ route('account') }}">View my bookings</a>
                 <a class="btn ghost" href="{{ route('stylists.index') }}">Find another stylist</a>
             </div>
+
+            @if ($booking->canBeCancelledByCustomer() && auth()->id() === $booking->customer_id)
+                <form method="POST" action="{{ route('bookings.cancel', $booking) }}" style="margin-top:26px;text-align:center"
+                      x-data x-on:submit="if (! confirm(@js('Cancel '.$booking->service_name.' on '.$booking->starts_at->format('l j F, g:i a').'?'.($booking->amount_paid > 0 ? ' You will get back '.money($booking->amount_paid).'.' : '')))) $event.preventDefault()">
+                    @csrf
+                    <p class="muted" style="font-size:14px;margin-bottom:8px">Plans changed? Cancel any time before it starts and everything you paid is refunded (<a class="link" href="{{ route('terms') }}#cancelling">cancellation policy</a>).</p>
+                    <button type="submit" class="btn ghost sm">Cancel this appointment</button>
+                </form>
+            @endif
         </div>
     </main>
 </x-layouts.store>

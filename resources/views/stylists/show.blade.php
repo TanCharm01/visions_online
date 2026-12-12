@@ -146,7 +146,7 @@
                     </div>
                     <div class="panel">
                         <h3 style="font-size:24px">Booking policies</h3>
-                        <p class="muted">A {{ config('visions.pricing.deposit_percent') }}% deposit secures your time, or you can pay in full. A {{ config('visions.pricing.booking_fee_percent') }}% booking fee is added to the service price. Cancellation terms are set by the platform owner.</p>
+                        <p class="muted">A {{ config('visions.pricing.deposit_percent') }}% deposit secures your time, or you can pay in full. A {{ config('visions.pricing.booking_fee_percent') }}% booking fee is added to the service price. Free cancellation until your appointment starts, with a full refund (<a class="link" href="{{ route('terms') }}#cancelling">cancellation policy</a>).</p>
                     </div>
                 </section>
             </div>

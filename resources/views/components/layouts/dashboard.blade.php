@@ -9,6 +9,7 @@
             ['providers', 'Providers', 'user', route('admin.providers.index')],
             ['bookings', 'All bookings', 'cal', route('admin.bookings.index')],
             ['payouts', 'Payouts', 'wallet', route('admin.payouts.index')],
+            ['security', 'Password & security', 'lock', route('admin.security')],
         ]
         : [
             ['overview', 'Overview', 'grid', route('studio.overview')],
@@ -18,6 +19,7 @@
             ['availability', 'Availability', 'clock', route('studio.availability')],
             ['earnings', 'Earnings', 'wallet', route('studio.earnings')],
             ['profile', 'My profile', 'user', route('studio.profile')],
+            ['security', 'Password & security', 'lock', route('studio.security')],
         ];
     $requestCount = match (true) {
         $area === 'studio' && (bool) $user->stylist => \App\Models\Booking::where('stylist_id', $user->stylist->id)->requests()->count(),
