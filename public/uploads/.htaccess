@@ -1,0 +1,10 @@
+# Uploaded photos only: never run anything in this folder as code.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule \.(php[0-9]?|phtml|phar|phps|cgi|pl|py|sh|html?|svg)$ - [F,NC]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set Content-Security-Policy "default-src 'none'; img-src 'self'; sandbox"
+</IfModule>

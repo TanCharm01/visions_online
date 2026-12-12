@@ -143,7 +143,9 @@ return [
     |
     */
 
-    'path' => env('SESSION_PATH', '/'),
+    // Defaults to the app's own folder (e.g. /~user/visions on the school server), so the
+    // browser never sends Visions' session cookie to other sites on the same host.
+    'path' => App\Support\CookiePath::for(env('SESSION_PATH'), env('APP_URL')),
 
     /*
     |--------------------------------------------------------------------------
