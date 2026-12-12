@@ -90,7 +90,8 @@ foreach ($dir in 'bootstrap\cache', 'storage\app\public', 'storage\app\private',
     New-Item -ItemType Directory -Force (Join-Path $app $dir) | Out-Null
     Write-Utf8 (Join-Path $app "$dir\.gitignore") "*`n!.gitignore`n"
 }
-Copy-Item $EnvFile (Join-Path $app '.env')
+# The server reads .env.server (see bootstrap/app.php): its .env path gets blanked after uploads.
+Copy-Item $EnvFile (Join-Path $app '.env.server')
 # Safety net if the folder ever ends up inside public_html.
 Write-Utf8 (Join-Path $app '.htaccess') "Require all denied`nDeny from all`n"
 

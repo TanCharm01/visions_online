@@ -41,17 +41,17 @@ It writes `deploy\out\`:
 
 | Item | What it is | Where it goes |
 | --- | --- | --- |
-| `visions_app\` | Laravel app, production packages, your `.env` | home folder, **next to** `public_html` |
+| `visions_app\` | Laravel app, production packages, your settings in `.env.server` | home folder, **next to** `public_html` |
 | `public_html\visions\` | `index.php`, `.htaccess`, CSS/JS/fonts | inside `public_html` |
 | `visions-live.sql` | the 20 `v_` tables plus demo data, with your passwords | phpMyAdmin Import |
 | `UPLOAD-STEPS.txt` | the steps below | |
 
 ## 3. Upload with FileZilla
 
-1. In FileZilla turn on **Server > Force showing hidden files**, so `.env` and
+1. In FileZilla turn on **Server > Force showing hidden files**, so `.env.server` and
    `.htaccess` are uploaded.
 2. Upload `visions_app` into your home folder (the folder that contains
-   `public_html`). Keeping it outside `public_html` means `.env` can never be
+   `public_html`). Keeping it outside `public_html` means `.env.server` can never be
    downloaded. If your FTP login only shows `public_html`, upload it there
    instead: it contains a `.htaccess` that blocks web access, but tell me so I
    can change the paths in `index.php`.
@@ -79,6 +79,11 @@ the import.
 * **Stripe:** payments are confirmed when Stripe sends the customer back to
   the site, so they work without a webhook. For the webhook, add an endpoint at
   `.../visions/webhooks/stripe` in the Stripe dashboard (test mode) and put its
-  secret in `STRIPE_WEBHOOK_SECRET`, then rebuild and upload `visions_app/.env`.
+  secret in `STRIPE_WEBHOOK_SECRET`, then rebuild and upload `visions_app/.env.server`.
+* **Settings file name:** on 12 Dec the server started blanking `visions_app/.env`
+  (and `app/Payments/StripeGateway.php`) a few minutes after each upload, while new
+  file names stayed intact. So the settings live in `.env.server`, which
+  `bootstrap/app.php` reads when it exists, and the Stripe class is now
+  `StripeCheckoutGateway`. Use only SFTP (port 422): failed FTP uploads leave empty files.
 * **Errors:** with `APP_DEBUG=false` the site shows a plain error page; the
   details are in `visions_app/storage/logs/laravel.log` (download it by FTP).

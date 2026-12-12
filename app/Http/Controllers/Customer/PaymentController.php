@@ -10,7 +10,7 @@ use App\Models\Booking;
 use App\Models\Payment;
 use App\Payments\PaymentFailed;
 use App\Payments\PaymentService;
-use App\Payments\StripeGateway;
+use App\Payments\StripeCheckoutGateway;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -62,7 +62,7 @@ class PaymentController extends Controller
     }
 
     /** Back from Stripe Checkout: check the session with Stripe before trusting it. */
-    public function stripeReturn(Request $request, StripeGateway $stripe, PaymentService $payments): RedirectResponse
+    public function stripeReturn(Request $request, StripeCheckoutGateway $stripe, PaymentService $payments): RedirectResponse
     {
         $payment = Payment::where('gateway', 'stripe')
             ->where('reference', (string) $request->query('session_id'))

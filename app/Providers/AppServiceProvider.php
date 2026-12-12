@@ -4,7 +4,7 @@ namespace App\Providers;
 
 use App\Payments\PaymentGateway;
 use App\Payments\SimulatedGateway;
-use App\Payments\StripeGateway;
+use App\Payments\StripeCheckoutGateway;
 use App\Support\SecurityLog;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Lockout;
@@ -26,7 +26,7 @@ class AppServiceProvider extends ServiceProvider
     {
         // PAYMENT_GATEWAY picks the provider: simulated (demo) or stripe.
         $this->app->bind(PaymentGateway::class, fn ($app) => match (config('visions.payments.gateway')) {
-            'stripe' => $app->make(StripeGateway::class),
+            'stripe' => $app->make(StripeCheckoutGateway::class),
             default => $app->make(SimulatedGateway::class),
         });
     }

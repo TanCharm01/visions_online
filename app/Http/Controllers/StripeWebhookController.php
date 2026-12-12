@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Payment;
 use App\Payments\PaymentService;
-use App\Payments\StripeGateway;
+use App\Payments\StripeCheckoutGateway;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
@@ -15,7 +15,7 @@ use Illuminate\Http\Response;
  */
 class StripeWebhookController extends Controller
 {
-    public function __invoke(Request $request, StripeGateway $stripe, PaymentService $payments): Response
+    public function __invoke(Request $request, StripeCheckoutGateway $stripe, PaymentService $payments): Response
     {
         $event = $stripe->verifyWebhook($request->getContent(), $request->header('Stripe-Signature'));
         if (! $event) {

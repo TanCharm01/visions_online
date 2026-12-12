@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Log;
  * 3. Stripe also calls /webhooks/stripe (checkout.session.completed and friends). The
  *    signature is checked with the webhook secret, so a forged call cannot mark a booking paid.
  */
-class StripeGateway implements PaymentGateway
+class StripeCheckoutGateway implements PaymentGateway
 {
     /** Stripe Checkout Sessions must stay open at least 30 minutes. */
     public const SESSION_MINUTES = 31;
