@@ -269,3 +269,15 @@ test('the demo seeder gives Ama upcoming and past bookings that hold their time'
     $this->seed(BookingsSeeder::class); // safe to run again
     expect(Booking::count())->toBe(7);
 });
+
+test('a double click on Continue to payment makes one booking and goes on to pay for it', function () {
+    $input = ['service' => $this->service->id, 'length' => 'shoulder', 'mode' => 'studio', 'date' => '2026-12-03', 'time' => '09:00',
+        'contact_name' => 'Ama Mensah', 'contact_email' => 'ama@example.com', 'contact_phone' => '(301) 555-0102'];
+
+    $first = $this->actingAs($this->customer)->post(route('bookings.store', $this->stylist), $input);
+    $second = $this->actingAs($this->customer)->post(route('bookings.store', $this->stylist), $input);
+
+    $booking = Booking::sole();
+    $first->assertRedirect(route('payments.create', $booking));
+    $second->assertRedirect(route('payments.create', $booking));
+});

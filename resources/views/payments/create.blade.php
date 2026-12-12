@@ -6,7 +6,7 @@
     $deadline = $booking->expires_at?->format('g:i a');
 @endphp
 <x-layouts.store title="Payment" nav="find">
-    <main class="wrap" x-data="{ option: @js($oldOption), method: @js($oldMethod), approving: false, amounts: { deposit: @js(money($deposit)), full: @js(money($booking->total)) } }">
+    <main class="wrap" x-data="{ option: @js($oldOption), method: @js($oldMethod), approving: false, sending: false, amounts: { deposit: @js(money($deposit)), full: @js(money($booking->total)) } }">
         <div class="pg-h">
             <div class="crumbs"><a href="{{ route('stylists.show', $booking->stylist) }}">{{ $booking->stylist->business_name }}</a><span>/</span><span>Booking</span></div>
             <h1>Confirm your booking</h1>
@@ -17,7 +17,7 @@
 
         <div class="ct-g">
             <form class="fm" method="POST" action="{{ route('payments.store', $booking) }}" novalidate
-                @submit="if (! {{ $stripe ? 'true' : 'false' }} && method === 'cashapp' && ! approving) { $event.preventDefault(); approving = true; setTimeout(() => $el.submit(), 2200); }">
+                @submit="if (sending) { $event.preventDefault(); return; } if (! {{ $stripe ? 'true' : 'false' }} && method === 'cashapp' && ! approving) { $event.preventDefault(); approving = true; setTimeout(() => { sending = true; $el.submit(); }, 2200); return; } sending = true;">
                 @csrf
                 <h3>Payment</h3>
                 <p class="muted" style="margin-top:-6px">Your time is held until <b style="color:#2A1C15">{{ $deadline }}</b>. Reference {{ $booking->reference }}.</p>
@@ -94,7 +94,7 @@
 
                 <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
                     <a class="btn ghost" href="{{ route('account') }}">Pay later</a>
-                    <button class="btn" type="submit" :disabled="approving">
+                    <button class="btn" type="submit" :disabled="approving || sending">
                         {{ $stripe ? 'Continue to secure payment' : 'Pay' }} <span x-text="amounts[option]">{{ money($oldOption === 'full' ? $booking->total : $deposit) }}</span>
                     </button>
                 </div>

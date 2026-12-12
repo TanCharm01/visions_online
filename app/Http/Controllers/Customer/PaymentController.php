@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Customer;
 
 use App\Booking\SlotUnavailable;
+use App\Enums\PaymentStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Customer\PayBookingRequest;
 use App\Models\Booking;
@@ -41,10 +42,14 @@ class PaymentController extends Controller
 
     public function store(PayBookingRequest $request, Booking $booking, PaymentService $payments): RedirectResponse
     {
+        if (! $booking->isAwaitingPayment()) {
+            return $this->notAwaitingPayment($booking);
+        }
+
         try {
             $start = $payments->begin($booking, $request->input('option'), $request->input('method'), $request->safe()->only(['card_number', 'cashtag']));
         } catch (SlotUnavailable) {
-            return $this->holdEnded($booking);
+            return $this->notAwaitingPayment($booking->fresh());
         } catch (PaymentFailed $e) {
             return back()->withInput($request->only(['option', 'method']))->with('payment_error', $e->getMessage());
         }
@@ -81,6 +86,16 @@ class PaymentController extends Controller
         }
 
         return redirect()->route('bookings.show', $payment->booking)->with('status', 'Payment received. Your request is with the stylist.');
+    }
+
+    /** Paid already (a second click, or Back then Pay again), or the hold has gone. */
+    private function notAwaitingPayment(Booking $booking): RedirectResponse
+    {
+        if ($booking->payment_status !== PaymentStatus::Unpaid) {
+            return redirect()->route('bookings.show', $booking)->with('status', 'This booking is already paid. Nothing more was charged.');
+        }
+
+        return $this->holdEnded($booking);
     }
 
     private function holdEnded(Booking $booking): RedirectResponse

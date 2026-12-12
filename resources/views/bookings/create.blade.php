@@ -14,7 +14,7 @@
         </ol>
 
         <div class="ct-g">
-            <form class="fm" method="POST" action="{{ route('bookings.store', $stylist) }}" novalidate>
+            <form class="fm" method="POST" action="{{ route('bookings.store', $stylist) }}" novalidate x-data="{ sending: false }" x-on:submit="sending = true">
                 @csrf
                 @foreach ($quote->toQuery() as $key => $value)
                     @if (is_array($value))
@@ -77,7 +77,7 @@
 
                 <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
                     <a class="btn ghost" href="{{ route('stylists.show', ['stylist' => $stylist, 'tab' => 'availability']) }}">Back</a>
-                    <button class="btn" type="submit">Continue to payment</button>
+                    <button class="btn" type="submit" x-bind:disabled="sending">Continue to payment</button>
                 </div>
                 <p class="muted" style="font-size:13px">Your time is held for {{ config('visions.booking.payment_hold_minutes') }} minutes while you pay.</p>
             </form>

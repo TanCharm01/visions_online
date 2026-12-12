@@ -112,7 +112,9 @@ test('only the customer can pay, and only while the booking is waiting for payme
     $this->actingAs(User::factory()->customer()->create())->post(route('payments.store', $this->booking), ['option' => 'full', 'method' => 'card'])->assertForbidden();
 
     payCard()->assertRedirect(route('bookings.show', $this->booking));
-    payCard()->assertForbidden(); // already paid
+    $paid = $this->booking->fresh()->amount_paid;
+    payCard()->assertRedirect(route('bookings.show', $this->booking))->assertSessionHas('status', 'This booking is already paid. Nothing more was charged.'); // Back + Pay again
+    expect($this->booking->fresh()->amount_paid)->toBe($paid)->and($this->booking->payments()->count())->toBe(1);
     $this->actingAs($this->customer)->get(route('payments.create', $this->booking))->assertRedirect(route('bookings.show', $this->booking));
 });
 
@@ -328,4 +330,11 @@ test('a late payment for time someone else has taken is flagged for a refund', f
         ->status->toBe(BookingStatus::Cancelled)
         ->payment_status->toBe(PaymentStatus::DepositPaid)
         ->cancel_reason->toContain('Refund due');
+});
+
+test('the stylist and admins can see a booking but never pay for it', function () {
+    $admin = User::factory()->admin()->create();
+    $this->actingAs($admin)->post(route('payments.store', $this->booking), ['option' => 'full', 'method' => 'card', 'card_number' => '4242 4242 4242 4242', 'card_expiry' => '12/30', 'card_cvc' => '123', 'card_name' => 'A'])->assertForbidden();
+    $this->actingAs($this->booking->stylist->user)->post(route('payments.store', $this->booking), ['option' => 'full', 'method' => 'card'])->assertForbidden();
+    expect($this->booking->payments()->count())->toBe(0);
 });

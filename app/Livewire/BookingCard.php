@@ -82,8 +82,10 @@ class BookingCard extends Component
     #[On('slot-picked')]
     public function slotPicked(?string $date = null, ?string $time = null): void
     {
-        $this->date = $date;
-        $this->time = $time;
+        // Only a real calendar date and a real HH:MM time are kept; anything else is ignored.
+        $validDate = $date !== null && Quote::parseStart($date, '00:00') !== null;
+        $this->date = $validDate ? $date : null;
+        $this->time = $validDate && $time !== null && Quote::parseStart($date, $time) !== null ? $time : null;
         $this->error = null;
     }
 

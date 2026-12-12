@@ -67,6 +67,7 @@ class BookingController extends Controller
 
     public function decline(Request $request, Booking $booking, StylistBookingActions $actions): RedirectResponse
     {
+        Gate::authorize('manage', $booking); // ownership before anything else
         $data = $request->validate(['reason' => ['nullable', 'string', 'max:300']]);
 
         return $this->act($booking, fn () => $actions->decline($booking, $data['reason'] ?? null), 'Booking declined. The time is open again.');
@@ -79,6 +80,7 @@ class BookingController extends Controller
 
     public function cancel(Request $request, Booking $booking, StylistBookingActions $actions): RedirectResponse
     {
+        Gate::authorize('manage', $booking); // ownership before anything else
         $data = $request->validate(['reason' => ['required', 'string', 'max:300']]);
 
         return $this->act($booking, fn () => $actions->cancel($booking, $data['reason']), 'Appointment cancelled. '.$booking->contact_name.' is notified.');

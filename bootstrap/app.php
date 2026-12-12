@@ -19,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Stripe signs its webhook calls instead of sending a CSRF token.
         $middleware->validateCsrfTokens(except: ['webhooks/*']);
 
+        $middleware->prepend(App\Http\Middleware\ScalarQueryString::class);
         $middleware->append(SecurityHeaders::class);
 
         $middleware->alias([

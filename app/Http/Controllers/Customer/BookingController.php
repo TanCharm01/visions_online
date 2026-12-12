@@ -57,7 +57,16 @@ class BookingController extends Controller
         try {
             $quote = Quote::fromInput($stylist, $request->only(['service', 'length', 'addons', 'mode', 'date', 'time']));
             $booking = $bookings->create($request->user(), $quote, $request->validated());
-        } catch (SlotUnavailable|InvalidArgumentException $e) {
+        } catch (SlotUnavailable $e) {
+            // A double click: the first click already holds this exact time for this customer.
+            $own = isset($quote) ? $request->user()->bookings()->holdingTime()
+                ->where('stylist_id', $stylist->id)->where('starts_at', $quote->startsAt)->latest('id')->first() : null;
+            if ($own?->isAwaitingPayment()) {
+                return redirect()->route('payments.create', $own);
+            }
+
+            return $this->backToProfile($stylist, $e->getMessage());
+        } catch (InvalidArgumentException $e) {
             return $this->backToProfile($stylist, $e->getMessage());
         }
 

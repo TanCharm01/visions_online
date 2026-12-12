@@ -29,7 +29,7 @@ class BookingController extends Controller
             'unpaid' => ['Awaiting payment', fn (Builder $q) => $q->where('status', BookingStatus::Pending->value)->where('payment_status', PaymentStatus::Unpaid->value)],
         ];
         $tab = array_key_exists($request->query('tab'), $tabs) ? $request->query('tab') : 'all';
-        $search = trim((string) $request->query('q'));
+        $search = mb_substr(trim((string) $request->query('q')), 0, 80);
 
         $query = fn () => Booking::query()->when($search !== '', fn ($q) => $q->where(fn ($q) => $q
             ->where('reference', 'like', "%{$search}%")

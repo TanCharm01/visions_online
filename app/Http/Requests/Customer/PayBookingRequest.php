@@ -15,7 +15,9 @@ class PayBookingRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->can('pay', $this->route('booking')) ?? false;
+        // Only the customer who booked. Whether it still needs paying is answered by the controller
+        // with a clear message (e.g. "already paid" after Back + Pay again), not a 403.
+        return $this->user() !== null && $this->route('booking')?->customer_id === $this->user()->id;
     }
 
     public function rules(): array

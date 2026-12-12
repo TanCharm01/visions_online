@@ -22,7 +22,7 @@ class UpdateProfileRequest extends FormRequest
             'phone' => ['required', 'string', 'max:32', Phone::rule()],
             'saved_address' => ['nullable', 'string', 'max:255'],
             // Changing where the account's emails or house calls go needs the password.
-            'current_password' => [Rule::requiredIf(fn () => $this->changesSensitiveDetails()), 'nullable', 'string', 'current_password'],
+            'current_password' => ['bail', Rule::requiredIf(fn () => $this->changesSensitiveDetails()), 'nullable', 'string', 'current_password'],
         ];
     }
 
@@ -31,8 +31,10 @@ class UpdateProfileRequest extends FormRequest
     {
         $user = $this->user();
 
-        return strtolower(trim((string) $this->input('email'))) !== strtolower((string) $user->email)
-            || trim((string) $this->input('saved_address')) !== trim((string) $user->saved_address);
+        $text = fn (string $key) => is_string($this->input($key)) ? trim($this->input($key)) : '';
+
+        return strtolower($text('email')) !== strtolower((string) $user->email)
+            || $text('saved_address') !== trim((string) $user->saved_address);
     }
 
     public function messages(): array

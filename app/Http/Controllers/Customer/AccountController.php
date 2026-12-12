@@ -40,7 +40,7 @@ class AccountController extends Controller
     public function destroy(Request $request, AccountDeletion $deletion): RedirectResponse
     {
         $request->validateWithBag('deleteAccount', [
-            'password' => ['required', 'current_password'],
+            'password' => ['bail', 'required', 'string', 'current_password'],
         ], [
             'password.required' => 'Enter your password to delete your account.',
             'password.current_password' => 'That password is not right.',

@@ -348,7 +348,7 @@ label.chip-b:focus-within{outline:2px solid #C4533E;outline-offset:2px}
 .bars{display:flex;align-items:flex-end;gap:14px;height:210px;padding-top:10px}
 .bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;height:100%;font-size:12.5px;color:#6B5649}
 .bars i{display:block;width:100%;max-width:46px;border-radius:10px 10px 4px 4px;background:linear-gradient(#E59A82,#C4533E);transition:height .6s}
-.tbw{overflow-x:auto}
+.tbw{overflow-x:auto;position:relative} /* anchor for screen-reader labels inside tables */
 table{width:100%;border-collapse:collapse;font-size:14.5px}
 th{text-align:left;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#6B5649;font-weight:500;padding:10px 12px;border-bottom:1px solid #E8DCCB;white-space:nowrap}
 td{padding:13px 12px;border-bottom:1px solid #F0E6D8;vertical-align:middle}
@@ -459,7 +459,7 @@ tr:hover td{background:#FBF6EE}
 @media (max-width:1000px){
  .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
  .grid3{grid-template-columns:1fr}
- .hero-g,.intro-g,.det-g,.cr-g,.ct-g,.two,.rq-g,.pv-g,.ways,.bnef{grid-template-columns:1fr}
+ .hero-g,.intro-g,.det-g,.cr-g,.ct-g,.two,.rq-g,.pv-g,.ways,.bnef{grid-template-columns:minmax(0,1fr)}
  .pg.four{grid-template-columns:repeat(2,minmax(0,1fr))}.bkc{position:static}.sc{grid-template-columns:1fr 1fr}.sc .btn{grid-column:1/-1}
  .hero-g{gap:40px}.float{left:12px}.spin{right:8px}
  .gal{position:static}.flow,.sum,.acc-n{position:static}

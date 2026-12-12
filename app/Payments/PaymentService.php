@@ -12,6 +12,8 @@ use App\Notifications\BookingRequested;
 use App\Notifications\PaymentReceived;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
@@ -41,6 +43,24 @@ class PaymentService
      * @throws PaymentFailed
      */
     public function begin(Booking $booking, string $option, string $method, array $details = []): PaymentStart
+    {
+        // One payment attempt per booking at a time: a double click or two open tabs
+        // can't both charge. The second waits briefly, then sees the booking is paid.
+        $lock = Cache::lock('pay-booking-'.$booking->id, 60);
+        try {
+            $lock->block(15);
+        } catch (LockTimeoutException) {
+            throw new PaymentFailed('A payment for this booking is already being processed. Please wait a moment and check your booking.');
+        }
+
+        try {
+            return $this->beginLocked($booking, $option, $method, $details);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    private function beginLocked(Booking $booking, string $option, string $method, array $details): PaymentStart
     {
         $this->bookings->releaseExpiredHolds($booking->stylist);
         $booking->refresh();
