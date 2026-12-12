@@ -6,6 +6,7 @@ use App\Payments\PaymentGateway;
 use App\Payments\SimulatedGateway;
 use App\Payments\StripeGateway;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -26,6 +27,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Every new password (sign-up, reset, change): 10+ characters with upper- and
+        // lowercase letters, a number and a symbol. Shown to people by <x-password-rules>.
+        // Capped at 64 because bcrypt ignores anything past 72 bytes.
+        Password::defaults(fn () => Password::min(10)->max(64)->letters()->mixedCase()->numbers()->symbols());
     }
 }

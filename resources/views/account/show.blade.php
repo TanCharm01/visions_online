@@ -85,8 +85,9 @@
                                 <div class="fg">
                                     <label for="npw">New password</label>
                                     <x-password-field>
-                                        <input id="npw" name="password" type="password" x-bind:type="show ? 'text' : 'password'" class="in @error('password', 'updatePassword') err @enderror" autocomplete="new-password">
+                                        <input id="npw" name="password" type="password" x-bind:type="show ? 'text' : 'password'" class="in @error('password', 'updatePassword') err @enderror" autocomplete="new-password" aria-describedby="npw-hint">
                                     </x-password-field>
+                                    <x-password-rules id="npw-hint" />
                                     @error('password', 'updatePassword')<span class="errt" role="alert">{{ $message }}</span>@enderror
                                 </div>
                                 <div class="fg">

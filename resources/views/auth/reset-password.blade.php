@@ -11,8 +11,9 @@
             <div class="fg">
                 <label for="sp">New password</label>
                 <x-password-field>
-                    <input id="sp" name="password" type="password" x-bind:type="show ? 'text' : 'password'" class="in @error('password') err @enderror" autocomplete="new-password" required @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
+                    <input id="sp" name="password" type="password" x-bind:type="show ? 'text' : 'password'" class="in @error('password') err @enderror" autocomplete="new-password" required aria-describedby="sp-hint @error('password') password-error @enderror" @error('password') aria-invalid="true" @enderror>
                 </x-password-field>
+                <x-password-rules id="sp-hint" />
                 <x-field-error for="password" />
             </div>
             <div class="fg">

@@ -24,7 +24,7 @@
             <x-password-field>
                 <input id="rp" name="password" type="password" x-bind:type="show ? 'text' : 'password'" class="in @error('password') err @enderror" autocomplete="new-password" required aria-describedby="rp-hint @error('password') password-error @enderror" @error('password') aria-invalid="true" @enderror>
             </x-password-field>
-            <span id="rp-hint" class="muted" style="font-size:13px">At least 8 characters.</span>
+            <x-password-rules id="rp-hint" />
             <x-field-error for="password" />
         </div>
         <div class="fg">
