@@ -30,7 +30,7 @@
                                 <td style="white-space:nowrap">
                                     <a class="link" href="{{ route('studio.services.edit', $s) }}">Edit</a>
                                     &nbsp;
-                                    <form method="POST" action="{{ route('studio.services.destroy', $s) }}" style="display:inline" onsubmit="return confirm('Delete this service? Existing bookings are not affected.')">
+                                    <form method="POST" action="{{ route('studio.services.destroy', $s) }}" style="display:inline" x-data x-on:submit="if (! confirm('Delete this service? Existing bookings are not affected.')) $event.preventDefault()">
                                         @csrf @method('DELETE')
                                         <button class="link" type="submit" style="color:#8A2418">Delete<span class="sr-only"> {{ $s->name }}</span></button>
                                     </form>

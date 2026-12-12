@@ -156,7 +156,7 @@
     </main>
 
     @push('scripts')
-        <script>
+        <script nonce="{{ Vite::cspNonce() }}">
             // Accessible tabs that keep ?tab= in the address bar, so a tab can be shared or refreshed.
             document.addEventListener('alpine:init', () => {
                 Alpine.data('profileTabs', (keys, initial) => ({

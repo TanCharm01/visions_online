@@ -71,6 +71,7 @@ class PaymentService
             $start = $this->gateway->start($booking, $payment, $details);
         } catch (PaymentFailed $e) {
             $payment->forceFill(['status' => Payment::FAILED, 'gateway_payload' => ['error' => $e->getMessage()]])->save();
+            \App\Support\SecurityLog::record('payment_failed', 'failure', ['payment_id' => $payment->id, 'booking_id' => $booking->id, 'gateway' => $payment->gateway, 'reason' => $e->getMessage()]);
             throw $e;
         }
 
@@ -139,6 +140,8 @@ class PaymentService
 
     public function markFailed(Payment $payment, array $payload = []): void
     {
+        \App\Support\SecurityLog::record('payment_failed', 'failure', ['payment_id' => $payment->id, 'booking_id' => $payment->booking_id, 'gateway' => $payment->gateway, 'reason' => $payload['event'] ?? null]);
+
         if ($payment->status === Payment::PENDING) {
             $payment->forceFill([
                 'status' => Payment::FAILED,

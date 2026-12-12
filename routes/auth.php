@@ -26,16 +26,22 @@ Route::middleware('guest')->group(function () {
         ->name('password.request');
 
     Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])
+        ->middleware('throttle:5,1')
         ->name('password.email');
 
     Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])
         ->name('password.reset');
 
     Route::post('reset-password', [NewPasswordController::class, 'store'])
-        ->name('password.store');
+        ->name('password.store')
+        ->middleware('throttle:5,1');
 });
 
 Route::middleware('auth')->group(function () {
+    Route::post('sessions/others', [\App\Http\Controllers\Auth\OtherSessionsController::class, 'destroy'])
+        ->middleware('throttle:6,1')
+        ->name('sessions.others');
+
     Route::get('verify-email', EmailVerificationPromptController::class)
         ->name('verification.notice');
 

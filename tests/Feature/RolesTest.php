@@ -56,6 +56,7 @@ test('customers can update their profile', function () {
         'email' => $user->email,
         'phone' => '(301) 555-0102',
         'saved_address' => '4810 Palmer Road, Oxon Hill',
+        'current_password' => 'password', // the address changes, so the password is needed
     ])->assertRedirect(route('account', ['tab' => 'profile']))->assertSessionHasNoErrors();
 
     expect($user->refresh())

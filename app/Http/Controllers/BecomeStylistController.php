@@ -49,7 +49,7 @@ class BecomeStylistController extends Controller
             'area' => ['required', Rule::in(config('visions.catalogue.areas'))],
             'bio' => ['required', 'string', 'min:20', 'max:1500'],
             'photos' => ['nullable', 'array', 'max:'.self::MAX_PHOTOS],
-            'photos.*' => ['image', 'mimes:'.implode(',', config('visions.uploads.mimes')), 'max:'.config('visions.uploads.max_kb')],
+            'photos.*' => ['image', 'mimes:'.implode(',', config('visions.uploads.mimes')), 'max:'.config('visions.uploads.max_kb'), 'dimensions:max_width=6000,max_height=6000'],
         ], [
             'categories.required' => 'Pick at least one service you offer.',
             'phone.regex' => 'Enter a phone number, e.g. (301) 555-0123.',
@@ -58,6 +58,7 @@ class BecomeStylistController extends Controller
             'photos.*.image' => 'Each file must be a photo (JPG, PNG or WebP).',
             'photos.*.mimes' => 'Each file must be a photo (JPG, PNG or WebP).',
             'photos.*.max' => 'Each photo must be 5 MB or smaller.',
+            'photos.*.dimensions' => 'Each photo must be 6000 × 6000 pixels or smaller.',
         ]);
 
         if (! $request->boolean('offers_studio') && ! $request->boolean('offers_house_call')) {

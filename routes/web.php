@@ -21,6 +21,8 @@ Route::get('/', HomeController::class)->name('home');
 Route::get('/stylists', [StylistController::class, 'index'])->name('stylists.index');
 Route::get('/stylists/{stylist:slug}', [StylistController::class, 'show'])->name('stylists.show');
 Route::get('/become-a-stylist', [BecomeStylistController::class, 'show'])->name('become');
+Route::view('/privacy', 'pages.privacy')->name('privacy');
+Route::view('/terms', 'pages.terms')->name('terms');
 Route::post('/become-a-stylist', [BecomeStylistController::class, 'store'])->middleware(['auth', 'role:customer', 'throttle:5,1'])->name('become.store');
 
 /*
@@ -31,6 +33,7 @@ Route::post('/become-a-stylist', [BecomeStylistController::class, 'store'])->mid
 Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::get('/account', [AccountController::class, 'show'])->name('account');
     Route::patch('/account/profile', [AccountController::class, 'updateProfile'])->name('account.profile.update');
+    Route::delete('/account', [AccountController::class, 'destroy'])->middleware('throttle:5,1')->name('account.destroy');
 
     Route::get('/book/{stylist:slug}', [BookingController::class, 'create'])->name('bookings.create');
     Route::post('/book/{stylist:slug}', [BookingController::class, 'store'])->middleware('throttle:10,1')->name('bookings.store');
@@ -48,7 +51,7 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
 | Stylist dashboard (/studio)
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth', 'role:stylist'])->prefix('studio')->name('studio.')->group(function () {
+Route::middleware(['auth', 'role:stylist', 'audit'])->prefix('studio')->name('studio.')->group(function () {
     Route::get('/', Studio\OverviewController::class)->name('overview');
     Route::get('/bookings', [Studio\BookingController::class, 'index'])->name('bookings.index');
     Route::get('/bookings/{booking}', [Studio\BookingController::class, 'show'])->name('bookings.show');
@@ -77,7 +80,7 @@ Route::middleware(['auth', 'role:stylist'])->prefix('studio')->name('studio.')->
 | Platform admin (/admin)
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'role:admin', 'admin.idle', 'audit'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', Admin\OverviewController::class)->name('overview');
     Route::get('/applications', [Admin\ApplicationController::class, 'index'])->name('applications.index');
     Route::post('/applications/{application}/approve', [Admin\ApplicationController::class, 'approve'])->name('applications.approve');

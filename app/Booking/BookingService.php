@@ -153,10 +153,23 @@ class BookingService
         return $expired->count();
     }
 
+    /** Unambiguous letters and digits (no 0/O, 1/I/L, U), so a reference is easy to read out. */
+    public const REFERENCE_ALPHABET = '23456789ABCDEFGHJKMNPQRSTVWXYZ';
+
+    /**
+     * "VBB-7K3QX9MD": 8 random characters, about 650 billion possibilities. The reference
+     * is also the booking's address (/bookings/VBB-…), so it must not be guessable;
+     * ownership is still checked on every request.
+     */
     private function newReference(): string
     {
+        $alphabet = self::REFERENCE_ALPHABET;
         do {
-            $ref = config('visions.booking.reference_prefix').random_int(10000, 99999);
+            $code = '';
+            for ($i = 0; $i < 8; $i++) {
+                $code .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+            }
+            $ref = config('visions.booking.reference_prefix').$code;
         } while (Booking::where('reference', $ref)->exists());
 
         return $ref;

@@ -39,6 +39,10 @@ class Review extends Model
     /** "Ama M." — reviewers are shown by first name and initial. */
     public function reviewerName(): string
     {
+        if ($this->customer?->name === \App\Auth\AccountDeletion::NAME) {
+            return \App\Auth\AccountDeletion::NAME; // the client deleted their account
+        }
+
         $parts = preg_split('/\s+/', trim((string) $this->customer?->name)) ?: [];
         $first = $parts[0] ?? 'Client';
         $last = count($parts) > 1 ? ' '.mb_substr(end($parts), 0, 1).'.' : '';

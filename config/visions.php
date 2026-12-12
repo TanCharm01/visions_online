@@ -104,4 +104,9 @@ return [
         'max_portfolio' => 24,
     ],
 
+    'security' => [
+        // Admins are signed out after this many idle minutes (everyone else: SESSION_LIFETIME).
+        'admin_idle_minutes' => (int) env('ADMIN_IDLE_MINUTES', 30),
+    ],
+
 ];

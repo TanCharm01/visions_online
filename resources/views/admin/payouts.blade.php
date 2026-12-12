@@ -25,7 +25,7 @@
                                 <td><b>{{ money($row['due']) }}</b></td>
                                 <td>
                                     <form method="POST" action="{{ route('admin.payouts.store', $row['stylist']) }}" style="display:flex;gap:6px;align-items:center"
-                                          onsubmit="return confirm('Mark {{ money($row['due']) }} as paid to {{ e(addslashes($row['stylist']->business_name)) }}?')">
+                                          x-data x-on:submit="if (! confirm(@js('Mark '.money($row['due']).' as paid to '.$row['stylist']->business_name.'?'))) $event.preventDefault()">
                                         @csrf
                                         <input class="in" style="min-height:38px;width:170px;padding:0 10px" name="note" maxlength="255" placeholder="Note, e.g. Zelle ref" aria-label="Payout note for {{ $row['stylist']->business_name }}">
                                         <button class="btn sm" type="submit">Mark paid</button>

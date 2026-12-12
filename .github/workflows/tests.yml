@@ -1,0 +1,51 @@
+# Runs on every push and pull request: the full test suite, plus dependency audits.
+# A known-vulnerable package (composer audit, or npm audit at "high" or above) fails the build.
+name: tests
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '0 6 * * 1' # every Monday, to catch newly published vulnerabilities
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3' # the school server runs PHP 8.3
+          extensions: mbstring, pdo_sqlite, gd, intl, fileinfo
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install PHP packages
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Install and build front-end assets
+        run: |
+          npm ci
+          npm run build
+
+      - name: Prepare app
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Run tests
+        run: php artisan test
+
+      - name: Audit PHP packages
+        run: composer audit --no-interaction
+
+      - name: Audit npm packages
+        run: npm audit --omit=dev --audit-level=high

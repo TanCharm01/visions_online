@@ -141,7 +141,7 @@ test('a customer books a time: the booking is saved with its prices and holds th
 
     $booking = Booking::sole();
     expect($booking->customer_id)->toBe($this->customer->id)
-        ->and($booking->reference)->toStartWith('VBB-')
+        ->and($booking->reference)->toMatch('/^VBB-[23456789ABCDEFGHJKMNPQRSTVWXYZ]{8}$/')
         ->and($booking->status)->toBe(BookingStatus::Pending)
         ->and($booking->payment_status)->toBe(PaymentStatus::Unpaid)
         ->and($booking->starts_at->format('Y-m-d H:i'))->toBe('2026-12-03 09:00')

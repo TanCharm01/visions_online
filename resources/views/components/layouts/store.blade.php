@@ -84,7 +84,7 @@
                 </div>
             </div>
             <div class="ftr-b">
-                <span>&copy; {{ now()->year }} {{ config('visions.brand.name') }}.</span>
+                <span>&copy; {{ now()->year }} {{ config('visions.brand.name') }}. <a href="{{ route('privacy') }}" style="display:inline">Privacy</a> · <a href="{{ route('terms') }}" style="display:inline">Terms</a></span>
                 @if ($simulated)<span>Demo data, simulated payments.</span>@endif
             </div>
         </div>

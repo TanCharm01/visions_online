@@ -1,0 +1,1 @@
+@include('errors.layout', ['code' => 403, 'title' => 'This page isn\'t yours to open', 'message' => 'You are signed in with an account that can\'t see this page. If you think that\'s a mistake, sign in with the right account.'])

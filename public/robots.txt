@@ -1,2 +1,7 @@
 User-agent: *
-Disallow:
+Disallow: /admin
+Disallow: /studio
+Disallow: /account
+Disallow: /book/
+Disallow: /bookings/
+Disallow: /payments/

@@ -10,6 +10,7 @@ use App\Models\StylistApplication;
 use App\Models\User;
 use App\Notifications\ApplicationDecided;
 use App\Support\Art;
+use App\Support\PhotoUploads;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -26,6 +27,8 @@ use Illuminate\Support\Str;
  */
 class StylistApplications
 {
+    public function __construct(private PhotoUploads $uploads) {}
+
     /** @param  list<UploadedFile>  $photos */
     public function submit(User $user, array $details, array $photos): StylistApplication
     {
@@ -36,7 +39,7 @@ class StylistApplications
             $application->forceFill(['status' => ApplicationStatus::Pending])->save();
 
             foreach ($photos as $file) {
-                $application->photos()->create(['path' => $file->store('applications/'.$application->id, $disk)]);
+                $application->photos()->create(['path' => $this->uploads->store($file, 'applications/'.$application->id, $disk)]);
             }
 
             return $application;

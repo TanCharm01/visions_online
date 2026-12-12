@@ -1,0 +1,46 @@
+{{-- Terms of use, booking and cancellation, as the marketplace actually works. Client to review the wording. --}}
+@php($brand = config('visions.brand'))
+@php($pricing = config('visions.pricing'))
+<x-layouts.store title="Terms of use">
+    <main class="wrap" style="max-width:820px">
+        <div class="pg-h">
+            <div class="crumbs"><a href="{{ route('home') }}">Home</a><span>/</span><span>Terms</span></div>
+            <h1>Terms of use</h1>
+            <p class="muted" style="margin-top:12px">Last updated 12 December 2026. These terms apply to booking through the {{ $brand['name'] }} marketplace.</p>
+        </div>
+
+        <div class="panel prose">
+            <h3>The marketplace</h3>
+            <p>{{ $brand['name'] }} connects clients with independent hair stylists. Each stylist sets their own services, prices, hours and travel fee. Visions takes the booking and the payment and pays the stylist after the appointment.</p>
+
+            <h3>Prices</h3>
+            <p>Every price is in US dollars. Before you pay you see the full breakdown: the service, hair length, add-ons, any house-call travel fee and a {{ $pricing['booking_fee_percent'] }}% booking fee. The total you see is the total you are charged.</p>
+
+            <h3>Booking and paying</h3>
+            <ul>
+                <li>Your time is held for {{ config('visions.booking.payment_hold_minutes') }} minutes while you pay. If payment isn't finished, the time is released.</li>
+                <li>You pay a {{ $pricing['deposit_percent'] }}% deposit now and the rest to your stylist on the day@if ($pricing['allow_pay_in_full'] ?? false), or the full amount now@endif.</li>
+                <li>After you pay, the stylist accepts or declines your request. You are emailed either way.</li>
+            </ul>
+
+            <h3>Cancelling and refunds</h3>
+            <ul>
+                <li>You can cancel a booking from your account at any time before it starts. Everything you paid through Visions is refunded.</li>
+                <li>If the stylist declines or cancels, everything you paid is refunded.</li>
+                <li>Refunds go back to the card or Cash App account you paid with.</li>
+            </ul>
+
+            <h3>Reviews</h3>
+            <p>Only clients whose appointment was completed can review it, once. Reviews must be honest and about the visit.</p>
+
+            <h3>Stylists</h3>
+            <p>Stylists join by application and are approved by the Visions team. Visions keeps a commission on each completed booking, shown in the stylist dashboard, and pays out the rest.</p>
+
+            <h3>Your account</h3>
+            <p>Keep your password private. You can change it, sign out other devices or delete your account from your account page. See the <a class="link" href="{{ route('privacy') }}">privacy notice</a> for how your information is used.</p>
+
+            <h3>Contact</h3>
+            <p><a class="link" href="mailto:{{ $brand['contact_email'] }}">{{ $brand['contact_email'] }}</a> · {{ $brand['contact_phone'] }}</p>
+        </div>
+    </main>
+</x-layouts.store>

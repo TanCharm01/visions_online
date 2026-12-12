@@ -49,6 +49,10 @@
             </nav>
             <span class="sp"></span>
             <a class="nv" href="{{ route('home') }}"><x-icon name="store" />{{ $area === 'admin' ? 'View marketplace' : 'Exit to marketplace' }}</a>
+            <form method="POST" action="{{ route('sessions.others') }}" style="display:contents">
+                @csrf
+                <button type="submit" class="nv"><x-icon name="lock" />Sign out other devices</button>
+            </form>
             <form method="POST" action="{{ route('logout') }}" style="display:contents">
                 @csrf
                 <button type="submit" class="nv"><x-icon name="x" />Log out</button>

@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\AdminIdleTimeout;
+use App\Http\Middleware\AuditChanges;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
@@ -21,6 +23,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'role' => EnsureUserHasRole::class,
+            'admin.idle' => AdminIdleTimeout::class,
+            'audit' => AuditChanges::class,
         ]);
 
         // Signed-in users who open /login or /register go to their own area.
@@ -29,6 +33,16 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         // Never put card details back into the session when a form fails validation.
         $exceptions->dontFlash(['current_password', 'password', 'password_confirmation', 'card_number', 'card_cvc', 'card_expiry']);
+
+        // Record refused requests (403) in the security log, then render as usual.
+        $exceptions->render(function (Illuminate\Auth\Access\AuthorizationException $e) {
+            App\Support\SecurityLog::record('access_denied', 'failure', ['reason' => $e->getMessage()]);
+        });
+        $exceptions->render(function (Symfony\Component\HttpKernel\Exception\HttpException $e) {
+            if ($e->getStatusCode() === 403) {
+                App\Support\SecurityLog::record('access_denied', 'failure');
+            }
+        });
 
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),

@@ -21,11 +21,26 @@ class UpdateProfileRequest extends FormRequest
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique(User::class)->ignore($this->user()->id)],
             'phone' => ['required', 'string', 'max:32', Phone::rule()],
             'saved_address' => ['nullable', 'string', 'max:255'],
+            // Changing where the account's emails or house calls go needs the password.
+            'current_password' => [Rule::requiredIf(fn () => $this->changesSensitiveDetails()), 'nullable', 'string', 'current_password'],
         ];
+    }
+
+    /** The email or the saved (house-call) address is being changed. */
+    public function changesSensitiveDetails(): bool
+    {
+        $user = $this->user();
+
+        return strtolower(trim((string) $this->input('email'))) !== strtolower((string) $user->email)
+            || trim((string) $this->input('saved_address')) !== trim((string) $user->saved_address);
     }
 
     public function messages(): array
     {
-        return ['phone.regex' => Phone::message()];
+        return [
+            'phone.regex' => Phone::message(),
+            'current_password.required' => 'Enter your current password to change your email or saved address.',
+            'current_password.current_password' => 'That password is not right.',
+        ];
     }
 }

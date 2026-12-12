@@ -6,6 +6,10 @@
                 @foreach ($tabs as $key => $label)
                     <a href="{{ route('account', ['tab' => $key]) }}" class="{{ $tab === $key ? 'on' : '' }}" @if($tab === $key) aria-current="page" @endif>{{ $label }}</a>
                 @endforeach
+                <form method="POST" action="{{ route('sessions.others') }}" style="display:contents">
+                    @csrf
+                    <button type="submit">Sign out other devices</button>
+                </form>
                 <form method="POST" action="{{ route('logout') }}" style="display:contents">
                     @csrf
                     <button type="submit">Log out</button>
@@ -65,6 +69,13 @@
                                     <x-field-error for="saved_address" />
                                 </div>
                             </div>
+                            <div class="fg">
+                                <label for="pcur">Current password <span class="muted" style="font-weight:400">(only to change your email or saved address)</span></label>
+                                <x-password-field>
+                                    <input id="pcur" name="current_password" type="password" x-bind:type="show ? 'text' : 'password'" class="in @error('current_password') err @enderror" autocomplete="current-password" @error('current_password') aria-invalid="true" aria-describedby="current_password-error" @enderror>
+                                </x-password-field>
+                                <x-field-error for="current_password" />
+                            </div>
                             <div><button class="btn" type="submit">Save changes</button></div>
                         </form>
                     </div>
@@ -99,6 +110,28 @@
                             </div>
                             <div><button class="btn ghost" type="submit">Update password</button></div>
                         </form>
+                    </div>
+
+                    <div class="panel">
+                        <h3>Delete my account</h3>
+                        <p class="muted">Your name, email, phone and addresses are removed. Past bookings stay in the stylists' records without your details, and your reviews show as "Former client". This can't be undone. See our <a class="link" href="{{ route('privacy') }}">privacy notice</a>.</p>
+                        @if ($deleteBlocker)
+                            <p class="muted" role="status"><b>{{ $deleteBlocker }}</b></p>
+                        @else
+                            <form class="fm" style="border:0;padding:0" method="POST" action="{{ route('account.destroy') }}" novalidate
+                                  x-data x-on:submit="if (! confirm('Delete your Visions account? This cannot be undone.')) $event.preventDefault()">
+                                @csrf
+                                @method('DELETE')
+                                <div class="fg" style="max-width:360px">
+                                    <label for="dpw">Password</label>
+                                    <x-password-field>
+                                        <input id="dpw" name="password" type="password" x-bind:type="show ? 'text' : 'password'" class="in @error('password', 'deleteAccount') err @enderror" autocomplete="current-password" @error('password', 'deleteAccount') aria-invalid="true" aria-describedby="dpw-error" @enderror>
+                                    </x-password-field>
+                                    @error('password', 'deleteAccount')<span class="errt" id="dpw-error" role="alert">{{ $message }}</span>@enderror
+                                </div>
+                                <div><button class="btn ghost" type="submit">Delete my account</button></div>
+                            </form>
+                        @endif
                     </div>
                 @endif
             </div>

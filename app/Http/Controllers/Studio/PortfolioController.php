@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Studio;
 
 use App\Http\Controllers\Controller;
 use App\Models\PortfolioPhoto;
+use App\Support\PhotoUploads;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -25,7 +26,7 @@ class PortfolioController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, PhotoUploads $uploads): RedirectResponse
     {
         $stylist = $request->user()->stylist ?? abort(404);
         $max = (int) config('visions.uploads.max_portfolio');
@@ -33,14 +34,14 @@ class PortfolioController extends Controller
 
         $request->validate([
             'photos' => ['required', 'array', 'min:1', 'max:'.max(1, min(10, $room))],
-            'photos.*' => ['image', 'mimes:'.implode(',', config('visions.uploads.mimes')), 'max:'.config('visions.uploads.max_kb'), 'dimensions:min_width=300,min_height=300'],
+            'photos.*' => ['image', 'mimes:'.implode(',', config('visions.uploads.mimes')), 'max:'.config('visions.uploads.max_kb'), 'dimensions:min_width=300,min_height=300,max_width=6000,max_height=6000'],
         ], [
             'photos.required' => 'Choose at least one photo.',
             'photos.max' => $room > 0 ? "You can add {$room} more ".str('photo')->plural($room).' (up to 10 at a time).' : "Your portfolio is full ({$max} photos). Remove one to add another.",
             'photos.*.image' => 'Each file must be a photo (JPG, PNG or WebP).',
             'photos.*.mimes' => 'Each file must be a photo (JPG, PNG or WebP).',
             'photos.*.max' => 'Each photo must be 5 MB or smaller.',
-            'photos.*.dimensions' => 'Each photo must be at least 300 × 300 pixels.',
+            'photos.*.dimensions' => 'Each photo must be between 300 × 300 and 6000 × 6000 pixels.',
         ]);
 
         if ($room < 1) {
@@ -50,12 +51,12 @@ class PortfolioController extends Controller
         $disk = config('visions.uploads.disk');
         $sort = (int) $stylist->portfolioPhotos()->max('sort');
 
-        DB::transaction(function () use ($request, $stylist, $disk, &$sort) {
+        DB::transaction(function () use ($request, $stylist, $disk, $uploads, &$sort) {
             // Her own work replaces the sample placeholders.
             $stylist->portfolioPhotos()->whereNull('path')->delete();
 
             foreach ($request->file('photos') as $file) {
-                $path = $file->store('portfolio/'.$stylist->id, $disk);
+                $path = $uploads->store($file, 'portfolio/'.$stylist->id, $disk);
                 $stylist->portfolioPhotos()->create(['path' => $path, 'sort' => ++$sort]);
             }
         });

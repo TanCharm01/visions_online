@@ -73,6 +73,16 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Security events (logins, resets, admin and studio changes, access denied), one JSON
+        // object per line so user input can't forge extra entries. Kept a year.
+        'security' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/security.log'),
+            'level' => 'info',
+            'days' => env('SECURITY_LOG_DAYS', 365),
+            'formatter' => Monolog\Formatter\JsonFormatter::class,
+        ],
+
         'monthly' => [
             'driver' => 'monthly',
             'path' => storage_path('logs/laravel.log'),
