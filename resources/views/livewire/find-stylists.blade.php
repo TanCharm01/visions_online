@@ -25,7 +25,7 @@
     <div class="tools" style="align-items:flex-end">
         <div class="srch">
             <x-icon name="search" />
-            <input class="in" type="search" placeholder="Search by name or style" aria-label="Search stylists" wire:model.live.debounce.300ms="q">
+            <input class="in" type="search" placeholder="Search by name, style or area" aria-label="Search stylists" wire:model.live.debounce.300ms="q">
         </div>
         <div class="chips" role="group" aria-label="Where">
             @foreach ($modes as $value => $label)
@@ -66,7 +66,7 @@
 
     <div class="pg" wire:loading.class="opacity-60">
         @foreach ($results as $s)
-            <x-stylist-card :stylist="$s" :next="$directory->nextLabel($s)" detailed wire:key="stylist-{{ $s->id }}" />
+            <x-stylist-card :stylist="$s" :next="$directory->nextLabel($s)" :area="$place" detailed wire:key="stylist-{{ $s->id }}" />
         @endforeach
     </div>
 </div>

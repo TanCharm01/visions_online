@@ -64,6 +64,26 @@ test('filters by service category, where and area', function () {
         ->and(names(Livewire::test(FindStylists::class)->set('area', 'Oxon Hill')))->toBe(['Naa Braids']);
 });
 
+test('a stylist found by travelling to the searched area says so on the card', function () {
+    Livewire::test(FindStylists::class)->set('area', 'National Harbor')
+        ->assertSee('Travels to National Harbor')
+        ->assertSee('View profile') // the detailed card
+        ->assertDontSee('House calls');
+
+    Livewire::test(FindStylists::class)
+        ->assertSee('House calls')
+        ->assertDontSee('Travels to');
+});
+
+test('typing a place name finds stylists based there or travelling there', function () {
+    $component = Livewire::test(FindStylists::class)->set('q', 'national harbor');
+
+    expect(names($component))->toBe(['Kukua Twists']);
+    $component->assertSee('Travels to National Harbor');
+
+    expect(names(Livewire::test(FindStylists::class)->set('q', 'Oxon')))->toBe(['Naa Braids']);
+});
+
 test('filters by maximum starting price; the top of the slider means any price', function () {
     expect(names(Livewire::test(FindStylists::class)->set('max', 225)))->toEqualCanonicalizing(['Kukua Twists', 'Abena Hair Bar'])
         ->and(names(Livewire::test(FindStylists::class)->set('max', 150)))->toBe(['Abena Hair Bar'])

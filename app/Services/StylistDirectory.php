@@ -91,8 +91,11 @@ class StylistDirectory
             ->when($max < self::PRICE_SLIDER_MAX, fn ($query) => $query->whereHas('activeServices', fn ($s) => $s->where('price', '<=', $max * 100)))
             ->when($q !== '', function ($query) use ($q) {
                 $like = '%'.$q.'%'; // area and q are bound parameters; wildcards in q only widen the match
+                // A place name finds stylists based there, or travelling there on house calls.
                 $query->where(fn ($w) => $w
                     ->where('business_name', 'like', $like)
+                    ->orWhere('area', 'like', $like)
+                    ->orWhere(fn ($h) => $h->where('offers_house_call', true)->where('coverage_areas', 'like', $like))
                     ->orWhereHas('user', fn ($u) => $u->where('name', 'like', $like))
                     ->orWhereHas('activeServices', fn ($s) => $s->where('name', 'like', $like)));
             })

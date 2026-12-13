@@ -105,6 +105,9 @@ class FindStylists extends Component
                 'category' => $this->category,
                 'sort' => $this->sort,
             ]),
+            // The place the cards say a stylist "travels to": the chosen area, or a typed area name.
+            'place' => $this->area ?: collect(config('visions.catalogue.areas'))
+                ->first(fn ($a) => mb_strtolower($a) === mb_strtolower($this->q), ''),
             'modes' => ['' => 'Studio or house call', 'studio' => 'At a studio', 'house' => 'House call'],
             'sorts' => StylistDirectory::SORTS,
             'sliderMin' => StylistDirectory::PRICE_SLIDER_MIN,

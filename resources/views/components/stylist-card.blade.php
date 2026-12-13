@@ -22,7 +22,9 @@
         that I understand, can defend and can maintain every part of the code I submit.
 --}}
 {{-- Stylist card (prototype .pcard). `detailed` adds the review count, tagline and "View profile". --}}
-@props(['stylist', 'next', 'detailed' => false])
+{{-- `area` is the searched area: a stylist based elsewhere who matched by travelling there says so. --}}
+@props(['stylist', 'next', 'detailed' => false, 'area' => ''])
+@php($travelsTo = $area !== '' && $stylist->area !== $area && $stylist->offers_house_call ? $area : null)
 <a href="{{ route('stylists.show', $stylist) }}" {{ $attributes->merge(['class' => 'pcard']) }}>
     <x-art :style-key="$stylist->cover_art" class="cov" :orbs="1" style="position:relative" />
     <x-avatar :name="$stylist->business_name" :colour="$stylist->avatar_colour" />
@@ -36,7 +38,11 @@
         </div>
         <div class="badges">
             @if ($stylist->offers_studio)<span class="bdg"><x-icon name="store" />At studio</span>@endif
-            @if ($stylist->offers_house_call)<span class="bdg h"><x-icon name="home" />House calls</span>@endif
+            @if ($travelsTo)
+                <span class="bdg h"><x-icon name="home" />Travels to {{ $travelsTo }}</span>
+            @elseif ($stylist->offers_house_call)
+                <span class="bdg h"><x-icon name="home" />House calls</span>
+            @endif
         </div>
         @if ($detailed)<p class="muted" style="font-size:14.5px">{{ $stylist->tagline }}</p>@endif
         <div class="nxt">Next available {{ $next }}</div>
