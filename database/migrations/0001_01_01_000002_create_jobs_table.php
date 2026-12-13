@@ -1,5 +1,13 @@
 <?php
 
+/*
+ * CS442 Task 1.4 - AI Declaration
+ * File: database/migrations/0001_01_01_000002_create_jobs_table.php
+ * AI Contribution: 0% AI / 100% Laravel Framework
+ * This is an unmodified default file from the Laravel 13 / Breeze skeleton. No AI-generated
+ * and no independent changes were made to it; it is kept as shipped by the framework.
+ */
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
