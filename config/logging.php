@@ -28,6 +28,8 @@
  *     a generated default.
  */
 
+use App\Support\DatabaseSecurityLog;
+use Monolog\Formatter\JsonFormatter;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
@@ -104,11 +106,12 @@ return [
         // Security events (logins, resets, admin and studio changes, access denied), one JSON
         // object per line so user input can't forge extra entries. Kept a year.
         'security' => [
-            'driver' => 'daily',
+            'driver' => env('SECURITY_LOG_DRIVER') === 'database' ? 'custom' : 'daily',
+            'via' => DatabaseSecurityLog::class, // on Vercel, which keeps no files
             'path' => storage_path('logs/security.log'),
             'level' => 'info',
             'days' => env('SECURITY_LOG_DAYS', 365),
-            'formatter' => Monolog\Formatter\JsonFormatter::class,
+            'formatter' => JsonFormatter::class,
         ],
 
         'monthly' => [

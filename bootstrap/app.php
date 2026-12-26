@@ -30,11 +30,16 @@
 use App\Http\Middleware\AdminIdleTimeout;
 use App\Http\Middleware\AuditChanges;
 use App\Http\Middleware\EnsureUserHasRole;
+use App\Http\Middleware\ReadableText;
+use App\Http\Middleware\ScalarQueryString;
 use App\Http\Middleware\SecurityHeaders;
+use App\Support\SecurityLog;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 $app = Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -46,7 +51,8 @@ $app = Application::configure(basePath: dirname(__DIR__))
         // Stripe signs its webhook calls instead of sending a CSRF token.
         $middleware->validateCsrfTokens(except: ['webhooks/*']);
 
-        $middleware->prepend(App\Http\Middleware\ScalarQueryString::class);
+        $middleware->prepend(ScalarQueryString::class);
+        $middleware->append(ReadableText::class);
         $middleware->append(SecurityHeaders::class);
 
         $middleware->alias([
@@ -63,12 +69,12 @@ $app = Application::configure(basePath: dirname(__DIR__))
         $exceptions->dontFlash(['current_password', 'password', 'password_confirmation', 'card_number', 'card_cvc', 'card_expiry']);
 
         // Record refused requests (403) in the security log, then render as usual.
-        $exceptions->render(function (Illuminate\Auth\Access\AuthorizationException $e) {
-            App\Support\SecurityLog::record('access_denied', 'failure', ['reason' => $e->getMessage()]);
+        $exceptions->render(function (AuthorizationException $e) {
+            SecurityLog::record('access_denied', 'failure', ['reason' => $e->getMessage()]);
         });
-        $exceptions->render(function (Symfony\Component\HttpKernel\Exception\HttpException $e) {
+        $exceptions->render(function (HttpException $e) {
             if ($e->getStatusCode() === 403) {
-                App\Support\SecurityLog::record('access_denied', 'failure');
+                SecurityLog::record('access_denied', 'failure');
             }
         });
 

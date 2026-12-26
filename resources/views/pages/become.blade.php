@@ -52,7 +52,7 @@
 
             <div class="cr-g">
                 @if ($canApply)
-                    <form method="POST" action="{{ route('become.store') }}" enctype="multipart/form-data" class="fm" novalidate x-data="{ n: 0 }">
+                    <form method="POST" action="{{ route('become.store') }}" enctype="multipart/form-data" data-max-upload-kb="{{ config('visions.uploads.max_request_kb') }}" class="fm" novalidate x-data="{ n: 0 }">
                         @csrf
                         <h3>Tell us about you</h3>
                         @if ($status === \App\Enums\ApplicationStatus::Rejected)

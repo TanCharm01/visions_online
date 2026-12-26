@@ -29,7 +29,7 @@
     </div>
 
     <div class="panel">
-        <form method="POST" action="{{ route('studio.portfolio.store') }}" enctype="multipart/form-data" x-data="{ n: 0 }">
+        <form method="POST" action="{{ route('studio.portfolio.store') }}" enctype="multipart/form-data" data-max-upload-kb="{{ config('visions.uploads.max_request_kb') }}" x-data="{ n: 0 }">
             @csrf
             <div class="drop">
                 <input type="file" name="photos[]" accept="image/jpeg,image/png,image/webp" multiple aria-label="Choose portfolio photos" aria-describedby="drop-help" @change="n = $event.target.files.length">

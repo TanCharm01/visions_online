@@ -1,0 +1,16 @@
+:{$PORT:80} {
+    root * /app/public
+    encode zstd gzip
+
+    # .htaccess and other dotfiles are for Apache, not visitors.
+    @dotfiles path */.*
+    respond @dotfiles 404
+
+    # Built files have a hash in their name, so they never change.
+    @built path /build/assets/*
+    header @built Cache-Control "public, max-age=31536000, immutable"
+
+    php_server {
+        try_files {path} index.php
+    }
+}

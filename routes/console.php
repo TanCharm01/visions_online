@@ -24,6 +24,7 @@
 
 use App\Booking\BookingService;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
 
 /*
@@ -35,5 +36,11 @@ Artisan::command('bookings:release-holds', function (BookingService $bookings) {
     $released = $bookings->releaseExpiredHolds();
     $this->info("Released {$released} expired unpaid ".str('hold')->plural($released).'.');
 })->purpose('Cancel unpaid bookings whose payment window has ended and free their time');
+
+// Only needed where the security log is a database table; log files are pruned by themselves.
+Artisan::command('security-log:prune', function () {
+    $deleted = DB::table('security_events')->where('created_at', '<', now()->subDays((int) config('logging.channels.security.days')))->delete();
+    $this->info("Deleted {$deleted} old security log ".str('entry')->plural($deleted).'.');
+})->purpose('Delete security events older than SECURITY_LOG_DAYS');
 
 Schedule::command('bookings:release-holds')->everyMinute()->withoutOverlapping();

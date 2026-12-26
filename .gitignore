@@ -4,6 +4,7 @@
 .env.backup
 .env.production
 .env.server
+.env.vercel
 .phpactor.json
 .phpunit.result.cache
 /.codex

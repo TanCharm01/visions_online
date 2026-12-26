@@ -25,16 +25,24 @@
  *     a generated default.
  */
 
+use App\Enums\BookingStatus;
+use App\Livewire\AvailabilityCalendar;
+use App\Livewire\BookingCard;
+use App\Livewire\FindStylists;
+use App\Livewire\Studio\AvailabilityEditor;
 use App\Models\Booking;
 use App\Models\PortfolioPhoto;
 use App\Models\Service;
 use App\Models\Stylist;
 use App\Models\StylistApplication;
 use App\Models\User;
+use App\Services\SlotGenerator;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+use Livewire\Livewire;
 
 /*
 | "Use it the wrong way" sweep: every route, as every kind of visitor, with tampered
@@ -133,23 +141,21 @@ function abuseUri($route, array $params): string
     return '/'.ltrim(preg_replace_callback('/\{(\w+)(:\w+)?\??\}/', fn ($m) => $params[$m[1]] ?? 'x', $route->uri()), '/');
 }
 
-test('no page or form crashes on garbage input, for any visitor', function () {
+test('no page or form crashes on garbage input, for any visitor', function (string $who) {
     foreach (abuseRoutes() as [$method, $route]) {
         $uri = abuseUri($route, $this->params);
-        foreach (array_keys($this->visitors) as $who) {
-            foreach (abuseValues() as $value) {
-                $data = array_fill_keys(ABUSE_FIELDS, $value);
-                ($this->hit)($who, $method, $method === 'GET' ? $uri.'?'.http_build_query($data) : $uri, $method === 'GET' ? [] : $data);
-            }
-            ($this->hit)($who, $method, $uri); // and with nothing at all
+        foreach (abuseValues() as $value) {
+            $data = array_fill_keys(ABUSE_FIELDS, $value);
+            ($this->hit)($who, $method, $method === 'GET' ? $uri.'?'.http_build_query($data) : $uri, $method === 'GET' ? [] : $data);
         }
+        ($this->hit)($who, $method, $uri); // and with nothing at all
     }
 
     if ($this->crashes) { // full list, since the failure message gets cut short
-        file_put_contents(storage_path('logs/abuse-garbage.json'), json_encode($this->crashes, JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE));
+        file_put_contents(storage_path('logs/abuse-garbage-'.$who.'.json'), json_encode($this->crashes, JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE));
     }
     expect($this->crashes)->toBe([]);
-});
+})->with(['guest', 'customer', 'stylist', 'admin']); // one case per visitor, so they can run side by side
 
 test('tampered route ids never crash', function () {
     $junk = ['0', '-1', '999999999', 'abc', "VBB-'--", '%00', str_repeat('9', 400), '..%2F..%2F.env'];
@@ -183,7 +189,7 @@ test('nobody can see or change a booking, service or photo that is not theirs', 
     $photo = PortfolioPhoto::where('stylist_id', $ownStylist->id)->first();
 
     $snapshot = fn () => collect(['bookings', 'services', 'portfolio_photos', 'payments', 'reviews', 'stylists', 'users'])
-        ->mapWithKeys(fn ($t) => [$t => md5(json_encode(\DB::table($t)->orderBy('id')->get()))])->all();
+        ->mapWithKeys(fn ($t) => [$t => md5(json_encode(DB::table($t)->orderBy('id')->get()))])->all();
     $before = $snapshot();
 
     $ref = $booking->reference;
@@ -227,29 +233,29 @@ test('the live booking card, calendar, search and hours editor survive tampered 
     $try = function (string $what, Closure $fn) use (&$failures) {
         try {
             $fn();
-        } catch (\Illuminate\Validation\ValidationException|\Symfony\Component\HttpKernel\Exception\HttpException) {
+        } catch (ValidationException|\Symfony\Component\HttpKernel\Exception\HttpException) {
             // a refusal is the right answer
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             $failures[$what] = get_class($e).': '.mb_substr($e->getMessage(), 0, 140);
         }
     };
 
     $this->actingAs(User::where('role', 'customer')->first());
     foreach ($junk as $j) {
-        $try("card length $j", fn () => \Livewire\Livewire::test(\App\Livewire\BookingCard::class, ['stylist' => $stylist])->call('setLength', $j)->call('setMode', $j)->call('slotPicked', $j, $j)->call('continueToBooking'));
-        $try("calendar $j", fn () => \Livewire\Livewire::test(\App\Livewire\AvailabilityCalendar::class, ['stylist' => $stylist])->call('pickDate', $j)->call('pickTime', $j)->call('quoteChanged', null, $j));
-        $try("search $j", fn () => \Livewire\Livewire::test(\App\Livewire\FindStylists::class)->set('q', $j)->set('mode', $j)->set('area', $j)->set('sort', $j)->set('category', $j));
+        $try("card length $j", fn () => Livewire::test(BookingCard::class, ['stylist' => $stylist])->call('setLength', $j)->call('setMode', $j)->call('slotPicked', $j, $j)->call('continueToBooking'));
+        $try("calendar $j", fn () => Livewire::test(AvailabilityCalendar::class, ['stylist' => $stylist])->call('pickDate', $j)->call('pickTime', $j)->call('quoteChanged', null, $j));
+        $try("search $j", fn () => Livewire::test(FindStylists::class)->set('q', $j)->set('mode', $j)->set('area', $j)->set('sort', $j)->set('category', $j));
     }
-    $try('card: another stylist\'s service', fn () => \Livewire\Livewire::test(\App\Livewire\BookingCard::class, ['stylist' => $stylist])->set('serviceId', $otherService)->call('toggleAddon', 999999)->call('continueToBooking'));
-    $try('search: max as text', fn () => \Livewire\Livewire::test(\App\Livewire\FindStylists::class)->set('max', -5));
+    $try('card: another stylist\'s service', fn () => Livewire::test(BookingCard::class, ['stylist' => $stylist])->set('serviceId', $otherService)->call('toggleAddon', 999999)->call('continueToBooking'));
+    $try('search: max as text', fn () => Livewire::test(FindStylists::class)->set('max', -5));
 
     $this->actingAs($stylist->user);
     foreach ($junk as $j) {
-        $try("hours $j", fn () => \Livewire\Livewire::test(\App\Livewire\Studio\AvailabilityEditor::class)->set('start', $j)->set('end', $j));
+        $try("hours $j", fn () => Livewire::test(AvailabilityEditor::class)->set('start', $j)->set('end', $j));
         // A date that isn't real is refused with 422 (Livewire's test tool then can't read a snapshot).
         $try("block day $j", function () use ($j) {
             try {
-                \Livewire\Livewire::test(\App\Livewire\Studio\AvailabilityEditor::class)->call('toggleBlocked', $j);
+                Livewire::test(AvailabilityEditor::class)->call('toggleBlocked', $j);
             } catch (InvalidArgumentException $e) {
                 if (! str_contains($e->getMessage(), 'snapshot')) {
                     throw $e;
@@ -259,12 +265,12 @@ test('the live booking card, calendar, search and hours editor survive tampered 
 
     }
 
-    $hours = $stylist->weeklyHours()->get(['weekday', 'opens_at', 'closes_at'])->toArray();
+    $hours = $stylist->weeklyHours()->get(['weekday', 'start_time', 'end_time'])->toArray();
     try {
-        \Livewire\Livewire::test(\App\Livewire\Studio\AvailabilityEditor::class)->call('toggleDay', 9);
+        Livewire::test(AvailabilityEditor::class)->call('toggleDay', 9);
     } catch (InvalidArgumentException) {
     }
-    expect($stylist->weeklyHours()->get(['weekday', 'opens_at', 'closes_at'])->toArray())->toBe($hours);
+    expect($stylist->weeklyHours()->get(['weekday', 'start_time', 'end_time'])->toArray())->toBe($hours);
 
     expect($failures)->toBe([]);
 });
@@ -278,13 +284,13 @@ test('a booking can not be cancelled twice or after it is completed, and refunds
     $paidOnce = $booking->fresh()->refundDue();
     $this->actingAs($customer)->post("/bookings/{$booking->reference}/cancel");
 
-    expect($booking->fresh()->status)->toBe(\App\Enums\BookingStatus::Cancelled)
+    expect($booking->fresh()->status)->toBe(BookingStatus::Cancelled)
         ->and($booking->fresh()->refundDue())->toBe($paidOnce);
 
-    $done = $customer->bookings()->where('status', \App\Enums\BookingStatus::Completed)->first();
+    $done = $customer->bookings()->where('status', BookingStatus::Completed)->first();
     if ($done) {
         $this->actingAs($customer)->post("/bookings/{$done->reference}/cancel");
-        expect($done->fresh()->status)->toBe(\App\Enums\BookingStatus::Completed);
+        expect($done->fresh()->status)->toBe(BookingStatus::Completed);
     }
 });
 
@@ -295,7 +301,7 @@ test('prices sent with the booking form are ignored: the server works them out',
     $before = Booking::max('id');
 
     // Find a real open time from the server, then post with tampered money fields.
-    $slots = app(\App\Services\SlotGenerator::class);
+    $slots = app(SlotGenerator::class);
     $minutes = $service->duration_min + 180; // room for any hair length
     $date = $slots->nextAvailableDate($stylist, $minutes);
     $times = $date ? $slots->startTimes($stylist, $date, $minutes) : [];

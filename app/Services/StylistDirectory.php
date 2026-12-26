@@ -86,18 +86,18 @@ class StylistDirectory
             ->when($mode === 'house', fn ($query) => $query->where('offers_house_call', true))
             ->when($area !== '', fn ($query) => $query->where(fn ($w) => $w
                 ->where('area', $area)
-                ->orWhere(fn ($h) => $h->where('offers_house_call', true)->where('coverage_areas', 'like', '%'.$area.'%'))))
+                ->orWhere(fn ($h) => $h->where('offers_house_call', true)->whereLike('coverage_areas', '%'.$area.'%'))))
             // "From" price is the cheapest active service, so "from <= max" means any active service <= max.
             ->when($max < self::PRICE_SLIDER_MAX, fn ($query) => $query->whereHas('activeServices', fn ($s) => $s->where('price', '<=', $max * 100)))
             ->when($q !== '', function ($query) use ($q) {
                 $like = '%'.$q.'%'; // area and q are bound parameters; wildcards in q only widen the match
                 // A place name finds stylists based there, or travelling there on house calls.
                 $query->where(fn ($w) => $w
-                    ->where('business_name', 'like', $like)
-                    ->orWhere('area', 'like', $like)
-                    ->orWhere(fn ($h) => $h->where('offers_house_call', true)->where('coverage_areas', 'like', $like))
-                    ->orWhereHas('user', fn ($u) => $u->where('name', 'like', $like))
-                    ->orWhereHas('activeServices', fn ($s) => $s->where('name', 'like', $like)));
+                    ->whereLike('business_name', $like)
+                    ->orWhereLike('area', $like)
+                    ->orWhere(fn ($h) => $h->where('offers_house_call', true)->whereLike('coverage_areas', $like))
+                    ->orWhereHas('user', fn ($u) => $u->whereLike('name', $like))
+                    ->orWhereHas('activeServices', fn ($s) => $s->whereLike('name', $like)));
             })
             ->get();
 

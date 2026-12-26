@@ -56,10 +56,10 @@ class BookingController extends Controller
         $search = mb_substr(trim((string) $request->query('q')), 0, 80);
 
         $query = fn () => Booking::query()->when($search !== '', fn ($q) => $q->where(fn ($q) => $q
-            ->where('reference', 'like', "%{$search}%")
-            ->orWhere('contact_name', 'like', "%{$search}%")
-            ->orWhere('contact_email', 'like', "%{$search}%")
-            ->orWhereHas('stylist', fn ($s) => $s->where('business_name', 'like', "%{$search}%"))));
+            ->whereLike('reference', "%{$search}%")
+            ->orWhereLike('contact_name', "%{$search}%")
+            ->orWhereLike('contact_email', "%{$search}%")
+            ->orWhereHas('stylist', fn ($s) => $s->whereLike('business_name', "%{$search}%"))));
 
         return view('admin.bookings.index', [
             'tabs' => $tabs,

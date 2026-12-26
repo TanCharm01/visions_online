@@ -40,6 +40,7 @@ use Illuminate\Auth\Events\Logout;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -75,6 +76,9 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(Logout::class, fn (Logout $e) => SecurityLog::record('logout', 'success', ['user_id' => $e->user?->getAuthIdentifier()]));
         Event::listen(Registered::class, fn (Registered $e) => SecurityLog::record('registered', 'success', ['user_id' => $e->user->getAuthIdentifier()]));
         Event::listen(PasswordReset::class, fn (PasswordReset $e) => SecurityLog::record('password_reset', 'success', ['user_id' => $e->user->getAuthIdentifier()]));
+
+        // Records addressed by number: anything else is a 404, not a database error on Postgres.
+        Route::patterns(array_fill_keys(['service', 'photo', 'application'], '[0-9]{1,18}'));
 
         // Live, every link (password reset emails included) is built from APP_URL, never
         // from the Host header a request sends, so a forged Host can't poison reset links.
