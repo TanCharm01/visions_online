@@ -86,16 +86,15 @@ return [
             'report' => false,
         ],
 
-        // Photo uploads on Vercel, where the container's own files don't last. Cloudflare R2
-        // speaks S3 but has no per-file permissions: the bucket itself is public.
-        'r2' => [
+        // Photo uploads on Vercel, where the container's own files don't last. Neon Object
+        // Storage speaks S3 but has no per-file permissions: the bucket itself is public.
+        'photos' => [
             'driver' => 's3',
-            'key' => env('R2_ACCESS_KEY_ID'),
-            'secret' => env('R2_SECRET_ACCESS_KEY'),
-            'region' => 'auto',
-            'bucket' => env('R2_BUCKET'),
-            'url' => env('R2_PUBLIC_URL'),
-            'endpoint' => env('R2_ENDPOINT'),
+            'key' => env('PHOTOS_ACCESS_KEY_ID'),
+            'secret' => env('PHOTOS_SECRET_ACCESS_KEY'),
+            'region' => env('PHOTOS_REGION', 'us-east-2'),
+            'bucket' => env('PHOTOS_BUCKET'),
+            'endpoint' => env('PHOTOS_ENDPOINT'),
             'use_path_style_endpoint' => true,
             'retain_visibility' => false, // copying must not ask for the file's permissions
             'request_checksum_calculation' => 'when_required',

@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 /*
-| What differs on Vercel + Neon + Cloudflare R2: Postgres, no lasting files, a proxy in front.
+| What differs on Vercel + Neon: Postgres, no lasting files, a proxy in front.
 */
 
 function useDatabaseSecurityLog(): void
@@ -81,12 +81,12 @@ test('only security events past the retention period are pruned', function () {
     expect(DB::table('security_events')->pluck('action')->all())->toBe(['recent']);
 });
 
-test('copying a photo in Cloudflare R2 never asks for file permissions, which it does not support', function () {
+test('copying a photo in Neon storage never asks for file permissions, which it does not support', function () {
     $commands = [];
     $disk = Storage::build([
-        ...config('filesystems.disks.r2'),
-        'key' => 'key', 'secret' => 'secret', 'bucket' => 'photos',
-        'endpoint' => 'https://account.r2.cloudflarestorage.com', 'url' => 'https://pub-ref.r2.dev',
+        ...config('filesystems.disks.photos'),
+        'key' => 'key', 'secret' => 'secret', 'bucket' => 'visions-photos',
+        'endpoint' => 'https://br-ref.storage.c-1.us-east-2.aws.neon.tech',
         'handler' => function (CommandInterface $command) use (&$commands) {
             $commands[] = $command->getName();
 
@@ -98,7 +98,7 @@ test('copying a photo in Cloudflare R2 never asks for file permissions, which it
     $disk->copy('applications/1/a.jpg', 'portfolio/1/a.jpg');
 
     expect($commands)->toContain('PutObject', 'CopyObject')->not->toContain('GetObjectAcl')
-        ->and($disk->url('portfolio/1/a.jpg'))->toBe('https://pub-ref.r2.dev/portfolio/1/a.jpg');
+        ->and($disk->url('portfolio/1/a.jpg'))->toBe('https://br-ref.storage.c-1.us-east-2.aws.neon.tech/visions-photos/portfolio/1/a.jpg');
 });
 
 test('on Postgres every table is closed to the host\'s web API', function () {
