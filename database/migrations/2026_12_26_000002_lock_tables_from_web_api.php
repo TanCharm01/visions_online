@@ -4,8 +4,9 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Supabase can publish every table in "public" through a web API. Row level security with no
- * policies shuts that door, while the app, which owns the tables, is unaffected. Postgres only.
+ * Some Postgres hosts (Neon, Supabase) can publish every table in "public" through a web API.
+ * Row level security with no policies shuts that door, while the app, which owns the tables,
+ * is unaffected. Postgres only.
  * A migration that adds a table later must do the same for it.
  */
 return new class extends Migration

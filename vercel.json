@@ -12,7 +12,7 @@
   ],
   "schedules": {
     "release-holds": {
-      "schedule": "*/15 * * * *",
+      "schedule": "0 * * * *",
       "root": ".",
       "entrypoint": "Dockerfile",
       "run": ["php", "artisan", "bookings:release-holds"]

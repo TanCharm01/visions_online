@@ -86,16 +86,16 @@ return [
             'report' => false,
         ],
 
-        // Photo uploads on Vercel, where the container's own files don't last. Supabase Storage
+        // Photo uploads on Vercel, where the container's own files don't last. Cloudflare R2
         // speaks S3 but has no per-file permissions: the bucket itself is public.
-        'supabase' => [
+        'r2' => [
             'driver' => 's3',
-            'key' => env('SUPABASE_S3_KEY'),
-            'secret' => env('SUPABASE_S3_SECRET'),
-            'region' => env('SUPABASE_S3_REGION'),
-            'bucket' => env('SUPABASE_S3_BUCKET'),
-            'url' => env('SUPABASE_PUBLIC_URL'),
-            'endpoint' => env('SUPABASE_S3_ENDPOINT'),
+            'key' => env('R2_ACCESS_KEY_ID'),
+            'secret' => env('R2_SECRET_ACCESS_KEY'),
+            'region' => 'auto',
+            'bucket' => env('R2_BUCKET'),
+            'url' => env('R2_PUBLIC_URL'),
+            'endpoint' => env('R2_ENDPOINT'),
             'use_path_style_endpoint' => true,
             'retain_visibility' => false, // copying must not ask for the file's permissions
             'request_checksum_calculation' => 'when_required',

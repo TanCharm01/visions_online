@@ -126,7 +126,7 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
-            // Supabase's transaction pooler has no prepared statements (Vercel only).
+            // Neon's pooler shares connections between requests, so prepared statements are off (Vercel only).
             'options' => extension_loaded('pdo_pgsql') && env('DB_DISABLE_PREPARES', false) ? [
                 (PHP_VERSION_ID >= 80400 ? Pgsql::ATTR_DISABLE_PREPARES : PDO::PGSQL_ATTR_DISABLE_PREPARES) => true,
             ] : [],

@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 /*
-| What differs on Vercel + Supabase: Postgres, no lasting files, a proxy in front.
+| What differs on Vercel + Neon + Cloudflare R2: Postgres, no lasting files, a proxy in front.
 */
 
 function useDatabaseSecurityLog(): void
@@ -81,12 +81,12 @@ test('only security events past the retention period are pruned', function () {
     expect(DB::table('security_events')->pluck('action')->all())->toBe(['recent']);
 });
 
-test('copying a photo in Supabase Storage never asks for file permissions, which it does not support', function () {
+test('copying a photo in Cloudflare R2 never asks for file permissions, which it does not support', function () {
     $commands = [];
     $disk = Storage::build([
-        ...config('filesystems.disks.supabase'),
-        'key' => 'key', 'secret' => 'secret', 'region' => 'us-east-1', 'bucket' => 'photos',
-        'endpoint' => 'https://ref.storage.supabase.co/storage/v1/s3', 'url' => 'https://ref.supabase.co/storage/v1/object/public/photos',
+        ...config('filesystems.disks.r2'),
+        'key' => 'key', 'secret' => 'secret', 'bucket' => 'photos',
+        'endpoint' => 'https://account.r2.cloudflarestorage.com', 'url' => 'https://pub-ref.r2.dev',
         'handler' => function (CommandInterface $command) use (&$commands) {
             $commands[] = $command->getName();
 
@@ -98,10 +98,10 @@ test('copying a photo in Supabase Storage never asks for file permissions, which
     $disk->copy('applications/1/a.jpg', 'portfolio/1/a.jpg');
 
     expect($commands)->toContain('PutObject', 'CopyObject')->not->toContain('GetObjectAcl')
-        ->and($disk->url('portfolio/1/a.jpg'))->toBe('https://ref.supabase.co/storage/v1/object/public/photos/portfolio/1/a.jpg');
+        ->and($disk->url('portfolio/1/a.jpg'))->toBe('https://pub-ref.r2.dev/portfolio/1/a.jpg');
 });
 
-test('on Postgres every table is closed to the Supabase web API', function () {
+test('on Postgres every table is closed to the host\'s web API', function () {
     $open = DB::select('select relname from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = current_schema() and c.relkind = \'r\' and not c.relrowsecurity');
 
     expect($open)->toBe([]);
